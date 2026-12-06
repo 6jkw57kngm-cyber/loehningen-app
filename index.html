@@ -86,7 +86,7 @@ details.group>summary .chev{transform:rotate(calc(var(--p,0)*90deg))}
 details.group[open]>summary{box-shadow:inset 0 -1px 0 var(--sep)}
 .acc{overflow:hidden}
 .body .row .ic{width:30px;height:30px;font-size:0.559rem;background:transparent!important;color:var(--muted);box-shadow:inset 0 0 0 1.2px var(--sep)}
-.av{width:52px;height:52px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;font-weight:700;font-size:1.0rem;color:#fff;background:linear-gradient(160deg,#e0574a,#b52a20);box-shadow:0 0 0 2px rgba(255,255,255,.7),0 4px 10px rgba(0,0,0,.12)}
+.av{width:52px;height:52px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;font-weight:700;font-size:1.0rem;color:#fff;background:linear-gradient(160deg,#3fa463,#246f3e);box-shadow:0 0 0 2px rgba(255,255,255,.7),0 4px 10px rgba(0,0,0,.12)}
 .tools{display:flex;justify-content:space-between;align-items:center;margin:0 6px 10px;font-size:0.765rem;color:var(--muted)}
 .tools button{border:0;background:none;font:inherit;font-weight:600;color:var(--brand);cursor:pointer;padding:4px 0}
 html[data-theme=dark] .tools button{color:#ff7a6e}
@@ -357,9 +357,7 @@ const FORMS=[
  ['Weiteres','Flyer Feuerbrand','PDF','/images/downloads/feuerbrand_11.pdf']
 ];
 const R='#d2382c',G='#2e8b4f',K='#2b2b2f';
-const COLORS={'Notfall':R,'Gemeinderat':R,'Verwaltung':K,'Gesundheit & Soziales':G,'Kirche & Schule':K,'Ämter Region & Kanton':K,
- 'Verwaltung ':K,'Sicherheit':R,'Finanzen':K,'Volkswirtschaft':G,'Verkehr':K,'Bau & Umwelt':G,'Freizeit':R,
- 'Allgemein':R,'Bauen':G,'Hunde & Tiere':K,'Erbschaft':K,'Weiteres':G};
+const COLORS=new Proxy({'Notfall':R},{get:(o,k)=>o[k]||G}); // alle Gruppen-Icons grün, nur Notfall rot
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const url=u=>u.startsWith('http')?u:B+u;
 const tel=p=>'tel:+41'+p.replace(/\D/g,'').replace(/^0/,'');
