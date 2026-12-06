@@ -136,16 +136,20 @@ def parse_article(page, url, title=""):
     body = (soup.select_one('[itemprop="articleBody"]') or soup.select_one(".item-page .article-body")
             or soup.select_one(".item-page") or soup.select_one("article"))
     if body is None or len(body.get_text(" ", strip=True)) < 40:
-        # andere Seitenvorlage (z. B. Blog-Ansicht): Bereich mit dem meisten Fliesstext nehmen
-        for junk in soup.select("nav, header, footer, script, style, .moduletable, .breadcrumb, #cookieChoiceInfo"):
+        # andere Seitenvorlage: gemeinsamer Bereich aller laengeren Absaetze (ohne Menues, Cookie-Hinweis usw.)
+        for junk in soup.select("nav, header, footer, script, style, .breadcrumb, ul.menu, ul.nav"):
             junk.decompose()
-        best, best_len = None, 0
-        for cand in soup.select('[itemprop="articleBody"], .blog, .items-leading, #content, main, [role="main"], .content, .container, body'):
-            n = sum(len(p.get_text(" ", strip=True)) for p in cand.find_all("p"))
-            # kleinsten Bereich mit fast allem Text bevorzugen
-            if n > best_len * 1.15:
-                best, best_len = cand, n
-        body = best
+        for junk in soup.find_all(lambda t: isinstance(t, Tag) and t.attrs is not None and re.search(
+                r"cookie|consent|menu|navbar|footer|sidebar|moduletable",
+                " ".join([t.get("id") or ""] + (t.get("class") or [])), re.I)):
+            if not junk.decomposed:
+                junk.decompose()
+        paras = [p for p in soup.find_all("p") if len(p.get_text(" ", strip=True)) > 60]
+        body = None
+        if paras:
+            chains = [[a for a in p.parents] for p in paras]
+            common = [a for a in chains[0] if all(a in c for c in chains[1:])]
+            body = common[0] if common else None
     if not body:
         return None, ""
     for junk in body.select("h1, .page-header, .article-info, dl.article-info, .pager, .icons, .tags, ul.pagenav"):
