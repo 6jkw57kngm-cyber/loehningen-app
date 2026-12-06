@@ -32,7 +32,9 @@ html[data-theme=dark]{color-scheme:dark;
   --menu:#16161b;--bg:#0b0b0e;--fg:#eeeef2;--muted:#a0a3ae;--sep:rgba(255,255,255,.08);
   --m1:rgba(210,56,44,.30);--m2:rgba(46,139,79,.30);--m3:rgba(46,139,79,.18);--m4:rgba(210,56,44,.14)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html{font-size:17px;touch-action:manipulation;-webkit-text-size-adjust:100%}
+@supports (font:-apple-system-body){html{font:-apple-system-body}} /* iOS Dynamic Type */
+html,body{margin:0;min-height:100%}
 body{font-family:var(--font);background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;isolation:isolate}
 /* Ambient backdrop – required for glass */
 body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
@@ -51,96 +53,144 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none
 .chip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .7rem;border:1px solid var(--border);border-radius:999px;
   background:linear-gradient(180deg,var(--tint-top),var(--tint-bot));box-shadow:inset 0 1px 0 var(--rim-top);
   -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);
-  font-size:13px;font-weight:600;color:var(--fg);white-space:nowrap;cursor:pointer;font-family:inherit}
+  font-size:0.765rem;font-weight:600;color:var(--fg);white-space:nowrap;cursor:pointer;font-family:inherit}
 .chip[aria-pressed=true]{background:var(--brand);color:#fff;border-color:transparent}
 
 .app{max-width:640px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 110px)}
 header.top{position:sticky;top:calc(env(safe-area-inset-top) + 8px);z-index:10;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r-lg);margin-bottom:16px}
 .crest{width:40px;height:48px;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
-.word{font-family:ui-rounded,"SF Pro Rounded",var(--font);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:19px!important}
+.word{font-family:ui-rounded,"SF Pro Rounded",var(--font);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:1.118rem!important}
 .tag{color:var(--green)!important;font-weight:600}
 html[data-theme=dark] .tag{color:#5cc27f!important}
-.top h1{font-size:20px;line-height:1.1;margin:0;letter-spacing:-.02em}
-.top p{margin:2px 0 0;font-size:12px;color:var(--muted)}
-.badge{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);
+.top h1{font-size:1.176rem;line-height:1.1;margin:0;letter-spacing:-.02em}
+
+.badge{margin-left:auto;font-size:0.588rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);
   border:1px solid currentColor;border-radius:999px;padding:3px 8px}
 html[data-theme=dark] .badge{color:#ff7a6e}
 
-h2.large{font-size:32px;letter-spacing:-.03em;margin:6px 4px 12px}
+h2.large{font-size:2rem;line-height:1.1;letter-spacing:-.022em;font-weight:750;margin:6px 4px 14px}
 .search{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;margin-bottom:14px}
-.search input{flex:1;border:0;background:transparent;font:inherit;font-size:16px;color:var(--fg);outline:none}
+.search input{flex:1;border:0;background:transparent;font:inherit;font-size:0.941rem;color:var(--fg);outline:none}
 .search svg{opacity:.55}
 /* Aufklappbare Gruppen */
 details.group{margin-bottom:10px}
 details.group>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;user-select:none;-webkit-user-select:none}
 details.group>summary::-webkit-details-marker{display:none}
 details.group>summary .ic svg{width:21px;height:21px}
-details.group>summary .ic{width:38px;height:38px;border-radius:11px;font-size:15px;flex:none;display:grid;place-items:center;color:#fff;font-weight:700}
+details.group>summary .ic{width:38px;height:38px;border-radius:11px;font-size:0.882rem;flex:none;display:grid;place-items:center;color:#fff;font-weight:700}
 details.group>summary .tx{flex:1;min-width:0}
 .kz>summary{list-style:none;cursor:pointer}.kz>summary::-webkit-details-marker{display:none}
-details.group>summary .t{font-size:16px;font-weight:650}
+details.group>summary .t{font-size:0.941rem;font-weight:650}
 details.group>summary .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-details.group>summary .chev{transition:transform .3s var(--ease)}
-details.group[open]>summary .chev{transform:rotate(90deg)}
+details.group>summary .chev{transform:rotate(calc(var(--p,0)*90deg))}
 details.group[open]>summary{box-shadow:inset 0 -1px 0 var(--sep)}
-details.group[open]>.body{animation:fade .3s var(--ease)}
-.body .row .ic{width:30px;height:30px;font-size:9.5px;background:transparent!important;color:var(--muted);box-shadow:inset 0 0 0 1.2px var(--sep)}
-.av{width:52px;height:52px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;font-weight:700;font-size:17px;color:#fff;background:linear-gradient(160deg,#e0574a,#b52a20);box-shadow:0 0 0 2px rgba(255,255,255,.7),0 4px 10px rgba(0,0,0,.12)}
-.tools{display:flex;justify-content:space-between;align-items:center;margin:0 6px 10px;font-size:13px;color:var(--muted)}
+.acc{overflow:hidden}
+.body .row .ic{width:30px;height:30px;font-size:0.559rem;background:transparent!important;color:var(--muted);box-shadow:inset 0 0 0 1.2px var(--sep)}
+.av{width:52px;height:52px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;font-weight:700;font-size:1.0rem;color:#fff;background:linear-gradient(160deg,#e0574a,#b52a20);box-shadow:0 0 0 2px rgba(255,255,255,.7),0 4px 10px rgba(0,0,0,.12)}
+.tools{display:flex;justify-content:space-between;align-items:center;margin:0 6px 10px;font-size:0.765rem;color:var(--muted)}
 .tools button{border:0;background:none;font:inherit;font-weight:600;color:var(--brand);cursor:pointer;padding:4px 0}
 html[data-theme=dark] .tools button{color:#ff7a6e}
 mark{background:rgba(210,56,44,.18);color:inherit;border-radius:3px;padding:0 1px}
 .kz>summary{padding:4px 16px 12px}
-.kz>summary .t{font-size:14px;font-weight:600;color:var(--brand)}
+.kz>summary .t{font-size:0.824rem;font-weight:600;color:var(--brand)}
 
 .card{padding:16px 16px;margin-bottom:12px;display:block;color:inherit;text-decoration:none;
   transition:transform .2s var(--ease)}
 .card:active{transform:scale(.985)}
-.card .meta{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.card h3{margin:6px 0 6px;font-size:17px;line-height:1.3;letter-spacing:-.01em}
-.card p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
-.more{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:var(--brand)}
+.card .meta{font-size:0.706rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.card h3{margin:6px 0 6px;font-size:1.06rem;line-height:1.25;letter-spacing:-.015em}
+.card p{margin:0;font-size:0.882rem;line-height:1.45;color:var(--muted)}
+.more{display:inline-block;margin-top:10px;font-size:0.824rem;font-weight:600;color:var(--brand)}
 html[data-theme=dark] .more,html[data-theme=dark] .row a.act{color:#ff7a6e}
 
 .group{margin-bottom:18px;overflow:hidden}
-.group-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:18px 6px 8px}
+.group-title{font-size:0.765rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:18px 6px 8px}
 /* rows inside glass: no own surface, separated by hairlines */
 .row{display:flex;align-items:center;gap:12px;padding:13px 16px;color:inherit;text-decoration:none}
 .row+.row{box-shadow:inset 0 1px 0 var(--sep)}
-.row .ic{width:32px;height:32px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.row .ic{width:32px;height:32px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff;font-size:0.706rem;font-weight:700}
 .row .tx{flex:1;min-width:0}
-.row .t{font-size:15px;font-weight:500;line-height:1.3}
-.row .s{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
-.row a.act{font-size:14px;font-weight:600;color:var(--brand);text-decoration:none;white-space:nowrap}
+.row .t{font-size:1rem;font-weight:500;line-height:1.28;letter-spacing:-.01em}
+.row .s{font-size:.82rem;color:var(--muted);margin-top:2px;line-height:1.35}
+.row a.act{font-size:0.824rem;font-weight:600;color:var(--brand);text-decoration:none;white-space:nowrap}
 .chev{opacity:.35;flex:none}
 .hours{padding:6px 16px 14px}
-.hours div{display:flex;justify-content:space-between;font-size:14px;padding:5px 0}
+.hours div{display:flex;justify-content:space-between;font-size:0.824rem;padding:5px 0}
 .hours div.today{font-weight:700}
-.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:0.765rem;font-weight:600}
 .dot{width:8px;height:8px;border-radius:50%}
 .btns{display:flex;gap:10px;padding:0 16px 16px}
-.btn{flex:1;text-align:center;padding:11px 0;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;color:#fff;background:var(--brand)}
+.btn{flex:1;text-align:center;padding:11px 0;border-radius:12px;font-weight:600;font-size:0.882rem;text-decoration:none;color:#fff;background:var(--brand)}
 .btn.sec{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--border)}
-.empty{text-align:center;color:var(--muted);padding:30px 0;font-size:15px}
-.note{font-size:12px;color:var(--muted);text-align:center;margin:24px 8px;line-height:1.5}
+.empty{text-align:center;color:var(--muted);padding:30px 0;font-size:0.882rem}
+.note{font-size:0.706rem;color:var(--muted);text-align:center;margin:24px 8px;line-height:1.5}
 
 /* Tab bar */
 nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:20;
   display:flex;gap:2px;padding:6px;border-radius:999px;width:min(92vw,420px);
   background:color-mix(in srgb,var(--menu) 55%,transparent);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
-nav.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;
+nav.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:0.618rem;font-weight:600;
   display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:999px;cursor:pointer;
   transition:color .2s,background .3s var(--ease)}
 nav.tabs button svg{width:24px;height:24px}
-nav.tabs button[aria-selected=true]{color:var(--brand);background:linear-gradient(180deg,var(--tint-top),var(--tint-bot));
-  box-shadow:inset 0 1px 0 var(--rim-top),inset 0 0 0 1px var(--rim-hair)}
-html[data-theme=dark] nav.tabs button[aria-selected=true]{color:#ff7a6e}
+nav.tabs{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+nav.tabs button{position:relative;z-index:1;transition:color .18s ease-out}
+nav.tabs button svg{transition:transform .1s ease-out}
+nav.tabs button.press svg{transform:scale(.86)}
+nav.tabs button.lit{color:var(--brand)}
+html[data-theme=dark] nav.tabs button.lit{color:#ff7a6e}
+/* Linse: Chip-Stufe (ohne Refraktion), per Feder bewegt */
+.lens{position:absolute;left:0;top:6px;z-index:0;border-radius:999px;pointer-events:none;will-change:transform;
+  border:1px solid var(--border);background:linear-gradient(180deg,var(--tint-top),var(--tint-bot));
+  box-shadow:inset 0 1px 0 var(--rim-top),inset 0 0 0 1px var(--rim-hair),0 2px 8px rgba(0,0,0,.06);
+  -webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%)}
 section[hidden]{display:none}
-.fade{animation:fade .35s var(--ease)}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+
+/* Sofortiges Feedback beim Drücken (pointer-down), weiches Loslassen */
+.card,.btn{transition:transform .32s cubic-bezier(.2,.9,.3,1)}
+.card:active,.btn:active{transform:scale(.97);transition:transform .1s ease-out}
+a.row,details.group>summary,.kz>summary{transition:background-color .25s ease-out}
+a.row:active,details.group>summary:active{background-color:rgba(127,127,127,.12);transition:none}
+.row a.act:active,.tools button:active,.kz>summary:active{opacity:.5}
+
+/* Kompakter Titel im Header, sobald der grosse Titel wegscrollt */
+.sub{position:relative;height:1.25em;margin-top:2px}
+.sub span{position:absolute;left:0;top:0;white-space:nowrap;font-size:.706rem;font-weight:600;transition:opacity .2s ease-out,transform .25s cubic-bezier(.2,.9,.3,1)}
+.sub .ctx{opacity:0;transform:translateY(4px);color:var(--fg);letter-spacing:.01em}
+header.compact .sub .tag{opacity:0;transform:translateY(-4px)}
+header.compact .sub .ctx{opacity:1;transform:none}
+
+/* Scroll-Edge-Effekt statt harter Trennlinien */
+.edge{position:fixed;left:0;right:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .2s ease-out;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.edge.top{top:0;height:calc(env(safe-area-inset-top) + 72px);-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.edge.bottom{bottom:0;height:calc(env(safe-area-inset-bottom) + 110px);opacity:1;-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
+html.scrolled .edge.top{opacity:1}
+
+/* Refraktion aktiv (nur Chromium): Glas fast farblos, wie im Liquid-Glass-Skill */
+html.lg-refract{--tint-top:rgba(255,255,255,.12);--tint-bot:rgba(179,179,179,.08)}
+html.lg-refract[data-theme=dark]{--tint-top:rgba(255,255,255,.06);--tint-bot:rgba(179,179,179,.06)}
+html.lg-refract header.top{background:color-mix(in srgb,var(--menu) 40%,transparent)}
+
+/* Barrierefreiheit */
+@media (prefers-reduced-motion:reduce){
+  .card:active,.btn:active{transform:none}
+  .sub span{transition:opacity .2s ease-out;transform:none!important}
+  body::before{animation:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  .glass,nav.tabs,header.top,.lens,.edge{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .glass,header.top,nav.tabs{background:var(--menu)!important}
+  .edge{display:none}
+}
+@media (prefers-contrast:more){
+  :root,html[data-theme=light]{--border:rgba(0,0,0,.45);--muted:#3b3f4a;--sep:rgba(0,0,0,.25)}
+  html[data-theme=dark]{--border:rgba(255,255,255,.5);--muted:#d0d2da;--sep:rgba(255,255,255,.3)}
+  .glass,header.top,nav.tabs{background:var(--menu)!important}
+}
 </style>
 </head>
-<body>
+<body ontouchstart="">
 <div class="app">
   <header class="top glass">
     <svg class="crest" viewBox="0 0 100 120" role="img" aria-label="Wappen Löhningen">
@@ -162,12 +212,12 @@ section[hidden]{display:none}
       </g>
       <path d="M4 4H96V70Q96 112 50 117Q4 112 4 70Z" fill="none" stroke="#9a9a9e" stroke-width="3"/>
     </svg>
-    <div><h1 class="word">Löhningen</h1><p class="tag">Natürlich im Klettgau.</p></div>
+    <div><h1 class="word">Löhningen</h1><div class="sub"><span class="tag">Natürlich im Klettgau.</span><span class="ctx" id="ctx"></span></div></div>
     <span class="badge">Prototyp</span>
   </header>
 
   <!-- NEWS -->
-  <section id="news" class="fade">
+  <section id="news">
     <h2 class="large">Aktuelles</h2>
     <div id="newsList"></div>
     <a class="card glass" href="https://www.loehningen.ch" target="_blank" rel="noopener">
@@ -181,7 +231,7 @@ section[hidden]{display:none}
     <div class="group-title">Gemeindekanzlei</div>
     <div class="glass group">
       <div class="row"><div class="tx"><div class="t">Herrengasse 23, 8224 Löhningen</div><div class="s" id="openStatus"></div></div></div>
-      <details class="kz"><summary><span class="t" id="todayHours"></span></summary><div class="hours" id="hours"></div></details>
+      <details class="kz" style="--p:0"><summary><span class="t" id="todayHours"></span></summary><div class="acc"><div class="hours" id="hours"></div></div></details>
       <div class="btns"><a class="btn" href="tel:+41526852440">Anrufen</a><a class="btn sec" href="mailto:info@loehningen.ch">E-Mail</a></div>
     </div>
     <div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qContacts" type="search" placeholder="Person, Amt oder Funktion suchen"></div>
@@ -208,7 +258,8 @@ section[hidden]{display:none}
   <p class="note">Inoffizieller Prototyp · Inhalte von loehningen.ch, Stand 6.12.2026.<br>Verbindlich sind die Angaben auf der Homepage der Gemeinde.</p>
 </div>
 
-<nav class="tabs glass" role="tablist">
+<div class="edge top" aria-hidden="true"></div><div class="edge bottom" aria-hidden="true"></div>
+<nav class="tabs glass" role="tablist"><div class="lens" aria-hidden="true"></div>
   <button role="tab" data-tab="news" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>Aktuelles</button>
   <button role="tab" data-tab="kontakte" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Kontakte</button>
   <button role="tab" data-tab="reglemente" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h8"/></svg>Reglemente</button>
@@ -362,10 +413,10 @@ const avatar=c=>FOTOS[c.n]?`<img class="av" src="${FOTOS[c.n]}" alt="${esc(c.n)}
 function grouped(items,key,render,state,label,q){const groups=[...new Set(items.map(key))];
  if(!groups.length)return '<div class="empty">Keine Treffer</div>';
  return groups.map(g=>{const its=items.filter(i=>key(i)===g);const open=q||state.has(g);
-  return `<details class="glass group" data-g="${esc(g)}" ${open?'open':''}><summary>
+  return `<details class="glass group" data-g="${esc(g)}" style="--p:${open?1:0}" ${open?'open':''}><summary>
    <div class="ic" style="background:${COLORS[g]}">${icon(g)}</div>
    <div class="tx"><div class="t">${esc(g)}</div></div>${chev}</summary>
-   <div class="body">${its.map(i=>render(i,q)).join('')}</div></details>`;}).join('');}
+   <div class="body acc">${its.map(i=>render(i,q)).join('')}</div></details>`;}).join('');}
 
 // Liste mit Suche, Auf-/Zuklappen und gemerktem Zustand
 function makeList({data,key,label,match,render,listId,qId,toolsId,openDefault=[]}){
@@ -392,11 +443,195 @@ const docRow=(d,q)=>{const ext=d[3].startsWith('http');
 makeList({data:REG,key:d=>d[0],label:d=>d[1],match:d=>d[1]+' '+d[0],render:docRow,listId:'regList',qId:'qReg',toolsId:'regTools'});
 makeList({data:FORMS,key:d=>d[0],label:d=>d[1],match:d=>d[1]+' '+d[0],render:docRow,listId:'formList',qId:'qForm',toolsId:'formTools'});
 
-// Tabs
-document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
- document.querySelectorAll('section').forEach(s=>{const on=s.id===b.dataset.tab;s.hidden=!on;if(on){s.classList.remove('fade');void s.offsetWidth;s.classList.add('fade');}});
- window.scrollTo({top:0,behavior:'smooth'});}));
+// ================= Bewegung (Apple "Designing Fluid Interfaces") =================
+// Federn mit Apple-Parametern: response (s) und damping ratio. Immer vom aktuellen
+// Wert aus animiert, jederzeit unterbrechbar, Geschwindigkeit wird übernommen.
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+class Spring{
+ constructor(value,{response=.35,damping=1,precision=.01}={},onUpdate=()=>{},onRest=null){
+  Object.assign(this,{value,target:value,vel:0,response,damping,precision,onUpdate,onRest,raf:0,last:0});}
+ get running(){return !!this.raf}
+ to(target,o={}){
+  this.target=target;
+  if(o.velocity!=null)this.vel=o.velocity;
+  if(o.response)this.response=o.response;
+  if(o.damping!=null)this.damping=o.damping;
+  if(o.onRest!==undefined)this.onRest=o.onRest;
+  if(reduceMotion.matches&&!o.force){this.set(target);this.onRest&&this.onRest();return this;}
+  if(!this.raf){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.tick(t));}
+  return this;}
+ set(v){this.stop();this.value=this.target=v;this.vel=0;this.onUpdate(v);}
+ stop(){cancelAnimationFrame(this.raf);this.raf=0;}
+ tick(t){
+  const dt=Math.min(.064,(t-this.last)/1000);this.last=t;
+  const k=(2*Math.PI/this.response)**2,c=4*Math.PI*this.damping/this.response;
+  const n=Math.max(1,Math.ceil(dt*240)),h=dt/n;
+  for(let i=0;i<n;i++){const a=-k*(this.value-this.target)-c*this.vel;this.vel+=a*h;this.value+=this.vel*h;}
+  if(Math.abs(this.value-this.target)<this.precision&&Math.abs(this.vel)<this.precision*10){
+   this.value=this.target;this.vel=0;this.raf=0;this.onUpdate(this.value);this.onRest&&this.onRest();return;}
+  this.onUpdate(this.value);this.raf=requestAnimationFrame(t2=>this.tick(t2));}
+}
+// Geschwindigkeit aus den letzten ~100 ms Zeigerbewegung
+class VTrack{constructor(){this.s=[]}reset(){this.s=[]}
+ add(x){const t=performance.now();this.s.push([x,t]);while(this.s.length>2&&t-this.s[0][1]>100)this.s.shift();}
+ get v(){if(this.s.length<2)return 0;const a=this.s[0],b=this.s[this.s.length-1],dt=(b[1]-a[1])/1000;return dt>0?(b[0]-a[0])/dt:0;}}
+// Apples Projektionsfunktion (Momentum) und Gummiband an Grenzen
+const project=(v,d=.99)=>(v/1000)*d/(1-d);
+const rubber=(o,dim,c=.55)=>(o*dim*c)/(dim+c*Math.abs(o));
+const haptic=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+
+// ================= Tab-Leiste mit verschiebbarer Glas-Linse =================
+const nav=document.querySelector('nav.tabs'),tabs=[...nav.querySelectorAll('button')],lens=nav.querySelector('.lens');
+const sections=tabs.map(b=>document.getElementById(b.dataset.tab));
+let active=0;
+const slot=i=>tabs[i].offsetLeft;
+const litIndex=x=>{const c=x+lens.offsetWidth/2;let n=0,b=1e9;tabs.forEach((t,i)=>{const d=Math.abs(t.offsetLeft+t.offsetWidth/2-c);if(d<b){b=d;n=i}});return n;};
+let lensScale=1;
+const paintLens=()=>{lens.style.transform=`translateX(${lensX.value}px) scale(${lensScale})`;const n=litIndex(lensX.value);tabs.forEach((t,i)=>t.classList.toggle('lit',i===n));};
+const lensX=new Spring(0,{response:.35,damping:1,precision:.1},paintLens);
+const lensS=new Spring(1,{response:.3,damping:.8,precision:.001},v=>{lensScale=v;paintLens();});
+function layoutLens(){lens.style.width=tabs[0].offsetWidth+'px';lens.style.height=tabs[0].offsetHeight+'px';lensX.set(slot(active));}
+addEventListener('resize',layoutLens);
+
+// Seitenwechsel: neue Seite kommt aus der Richtung des gewählten Tabs (räumliche Konsistenz)
+let page=null,pageSpring=null;
+function show(i,dir){
+ sections.forEach((s,j)=>{s.hidden=j!==i;s.style.transform='';s.style.opacity='';});
+ window.scrollTo(0,0);updateHeader();
+ const el=sections[i];page=el;
+ pageSpring&&pageSpring.stop();
+ if(reduceMotion.matches){el.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});return;}
+ pageSpring=new Spring(1,{response:.38,damping:1,precision:.002},p=>{el.style.transform=`translateX(${dir*28*p}px)`;el.style.opacity=1-p;},
+  ()=>{el.style.transform='';el.style.opacity='';});
+ pageSpring.to(0);
+}
+function select(i,{velocity=0,momentum=false}={}){
+ lensX.to(slot(i),{velocity,damping:momentum?.8:1,response:momentum?.3:.35});
+ lensS.to(1);
+ if(i===active)return;
+ const dir=Math.sign(i-active);active=i;
+ tabs.forEach((t,j)=>t.setAttribute('aria-selected',j===i));
+ show(i,dir);haptic();
+}
+// Gesten: Antippen = Druck-Feedback sofort, Auswahl beim Loslassen.
+// Ziehen (ab 10 px) = Linse folgt dem Finger 1:1, mit Gummiband und Momentum.
+let g=null;const vt=new VTrack();
+nav.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('button');const r=nav.getBoundingClientRect();
+ nav.setPointerCapture(e.pointerId);vt.reset();vt.add(e.clientX);
+ g={id:e.pointerId,x0:e.clientX,btn:b,drag:false,left:r.left,grab:e.clientX-r.left-lensX.value};
+ if(b)b.classList.add('press');
+});
+nav.addEventListener('pointermove',e=>{
+ if(!g||e.pointerId!==g.id)return;vt.add(e.clientX);
+ if(!g.drag&&Math.abs(e.clientX-g.x0)>10){
+  g.drag=true;g.btn&&g.btn.classList.remove('press');
+  // Linse zum Finger holen, falls ausserhalb gegriffen; danach Abstand respektieren
+  const onLens=g.grab>=0&&g.grab<=lens.offsetWidth;if(!onLens)g.grab=lens.offsetWidth/2;
+  lensX.stop();lensS.to(1.12,{damping:.7});
+ }
+ if(g.drag){
+  const min=slot(0),max=slot(tabs.length-1),w=nav.offsetWidth;let x=e.clientX-g.left-g.grab;
+  if(x<min)x=min-rubber(min-x,w);else if(x>max)x=max+rubber(x-max,w);
+  lensX.stop();lensX.value=x;lensX.vel=0;paintLens();
+ }
+});
+const endGesture=e=>{
+ if(!g||e.pointerId!==g.id)return;const st=g;g=null;st.btn&&st.btn.classList.remove('press');
+ if(e.type==='pointercancel'){select(active);return;}
+ if(st.drag){const v=vt.v;const proj=lensX.value+project(v);
+  let n=0,b=1e9;tabs.forEach((t,i)=>{const d=Math.abs(slot(i)-proj);if(d<b){b=d;n=i}});
+  select(n,{velocity:v,momentum:true});}
+ else if(st.btn){select(tabs.indexOf(st.btn));}
+};
+nav.addEventListener('pointerup',endGesture);nav.addEventListener('pointercancel',endGesture);
+nav.addEventListener('keydown',e=>{if(e.key==='ArrowRight')select(Math.min(active+1,tabs.length-1));if(e.key==='ArrowLeft')select(Math.max(active-1,0));});
+tabs.forEach((t,i)=>t.addEventListener('click',e=>{if(e.detail===0)select(i);})); // Tastatur/VoiceOver
+
+// ================= Aufklappen mit Feder (unterbrechbar) =================
+document.addEventListener('click',e=>{
+ const sum=e.target.closest('details.group>summary, details.kz>summary');if(!sum)return;
+ e.preventDefault();const d=sum.parentElement;const body=d.querySelector(':scope>.acc');if(!body)return;
+ const want=!(d._want??d.open);d._want=want;
+ const from=d.open?body.getBoundingClientRect().height:0;
+ if(want)d.open=true;
+ const full=body.scrollHeight;
+ body.style.height=from+'px';
+ if(!d._sp)d._sp=new Spring(from,{response:.4,damping:1,precision:.5},h=>{
+  body.style.height=h+'px';d.style.setProperty('--p',Math.max(0,Math.min(1,h/(d._full||1))));});
+ d._full=full;
+ if(!d._sp.running){d._sp.value=from;d._sp.vel=0;}
+ d._sp.to(want?full:0,{onRest:()=>{body.style.height='';if(!d._want){d.open=false;}d.style.setProperty('--p',d._want?1:0);}});
+});
+
+// ================= Header: kompakter Titel + Scroll-Edge =================
+const header=document.querySelector('header.top'),ctx=document.getElementById('ctx');
+let ticking=false;
+function updateHeader(){ticking=false;
+ const h2=sections[active].querySelector('h2.large');ctx.textContent=h2.textContent;
+ const past=h2.getBoundingClientRect().bottom<header.getBoundingClientRect().bottom;
+ header.classList.toggle('compact',past);document.documentElement.classList.toggle('scrolled',scrollY>4);}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(updateHeader);}},{passive:true});
+
+// ================= Liquid Glass: Refraktion (nur Chromium, progressive Enhancement) =================
+/*! Refraktionsfeld portiert aus liquid-glass-js (https://github.com/dashersw/liquid-glass-js),
+ *  Copyright (c) 2025 Armagan Amcalar, MIT-Lizenz. Bereitgestellt "as is", ohne Gewähr. */
+const LG=(()=>{
+ const brands=navigator.userAgentData&&navigator.userAgentData.brands;
+ const ok=(brands?brands.some(b=>/Chromium|Google Chrome|Microsoft Edge/i.test(b.brand)):/Chrome\//.test(navigator.userAgent))
+   &&!matchMedia('(prefers-reduced-transparency: reduce)').matches;
+ if(!ok)return{attach(){}};
+ document.documentElement.classList.add('lg-refract');
+ const CFG={edgeIntensity:.015,rimIntensity:.028,baseIntensity:.05,edgeDistance:.5,rimDistance:1.7,baseDistance:.2,cornerBoost:.06,rippleEffect:.26,blurRadius:2,warp:false};
+ const SS=2,MAXE=1400,BLUR=.35,NS='http://www.w3.org/2000/svg',filters=new Map();let defs=null,nid=0;
+ const clampB=v=>Math.max(0,Math.min(255,Math.round(v)));
+ function ensureDefs(){if(!defs||!defs.isConnected){const svg=document.createElementNS(NS,'svg');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.position='fixed';svg.setAttribute('aria-hidden','true');svg.appendChild(document.createElementNS(NS,'defs'));document.body.appendChild(svg);defs=svg;}return defs.querySelector('defs');}
+ function bake(w,h,radius,pw,ph,cfg){
+  const ss=Math.max(.25,Math.min(SS,MAXE/Math.max(w,h))),bw=Math.max(1,Math.round(w*ss)),bh=Math.max(1,Math.round(h*ss)),r=radius*ss,minD=Math.min(w,h);
+  const dx=new Float32Array(bw*bh),dy=new Float32Array(bw*bh);let maxAbs=0;
+  for(let py=0;py<bh;py++)for(let px=0;px<bw;px++){
+   const cx=(px+.5)/bw,cy=(py+.5)/bh,tx=Math.abs(px+.5-bw/2)-(bw/2-r),ty=Math.abs(py+.5-bh/2)-(bh/2-r);
+   const dist=Math.max(-(Math.hypot(Math.max(tx,0),Math.max(ty,0))+Math.min(Math.max(tx,ty),0)-r),0)/ss;
+   const edge=Math.exp(-dist*cfg.edgeDistance),rim=Math.exp(-dist*cfg.rimDistance),base=1-Math.exp(-dist*cfg.baseDistance);
+   const total=(cfg.warp?base*cfg.baseIntensity:0)+edge*cfg.edgeIntensity+rim*cfg.rimIntensity;
+   let nx=cx-.5,ny=cy-.5;const l=Math.hypot(nx,ny);if(l>0){nx/=l;ny/=l;}
+   const corner=Math.exp(-(Math.max(Math.min(cx,1-cx),Math.min(cy,1-cy))*minD)*.3)*cfg.cornerBoost;
+   const rip=Math.sin((dist/minD)*25)*cfg.rippleEffect*rim;
+   const fx=(nx*(total+corner)-ny*rip)*pw,fy=(ny*(total+corner)+nx*rip)*ph,i=py*bw+px;
+   dx[i]=fx;dy[i]=fy;maxAbs=Math.max(maxAbs,Math.abs(fx),Math.abs(fy));}
+  const scale=Math.max(maxAbs*2,1e-4),bias=scale*(128/255-.5);
+  const cv=document.createElement('canvas');cv.width=bw;cv.height=bh;const cx2=cv.getContext('2d'),img=cx2.createImageData(bw,bh),d=img.data;
+  for(let i=0;i<bw*bh;i++){d[i*4]=clampB(255*(.5+(dx[i]-bias)/scale));d[i*4+1]=clampB(255*(.5+(dy[i]-bias)/scale));d[i*4+2]=128;d[i*4+3]=255;}
+  cx2.putImageData(img,0,0);return{url:cv.toDataURL('image/png'),scale};}
+ function acquire(key,w,h,rad,pw,ph){
+  let e=filters.get(key);if(e&&e.node.isConnected){e.refs++;return e;}if(e)filters.delete(key);
+  const {url,scale}=bake(w,h,rad,pw,ph,CFG),id='lg-'+(nid++),f=document.createElementNS(NS,'filter');
+  const m=scale/2+3*CFG.blurRadius*BLUR,mx=m/w*100,my=m/h*100;
+  f.setAttribute('id',id);f.setAttribute('x',-mx+'%');f.setAttribute('y',-my+'%');f.setAttribute('width',(100+2*mx)+'%');f.setAttribute('height',(100+2*my)+'%');f.setAttribute('color-interpolation-filters','sRGB');
+  const im=document.createElementNS(NS,'feImage');[['href',url],['x',0],['y',0],['width',w],['height',h],['preserveAspectRatio','none'],['result','map']].forEach(([a,v])=>im.setAttribute(a,v));
+  const dm=document.createElementNS(NS,'feDisplacementMap');[['in','SourceGraphic'],['in2','map'],['scale',scale],['xChannelSelector','R'],['yChannelSelector','G'],['result','d']].forEach(([a,v])=>dm.setAttribute(a,v));
+  const bl=document.createElementNS(NS,'feGaussianBlur');bl.setAttribute('in','d');bl.setAttribute('stdDeviation',CFG.blurRadius*BLUR);
+  f.append(im,dm,bl);ensureDefs().appendChild(f);e={id,node:f,refs:1};filters.set(key,e);return e;}
+ function release(key){const e=filters.get(key);if(e&&--e.refs<=0){filters.delete(key);e.node.remove();}}
+ const insts=new Set();
+ function attach(el,{debounce=0}={}){
+  if(el._lg)return;const inst={el,key:null,raf:0,to:0};el._lg=inst;insts.add(inst);
+  const rebuild=()=>{const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(w<2||h<2)return;
+   const cs=getComputedStyle(el).borderTopLeftRadius,v=parseFloat(cs)||0,rad=Math.min(cs.trim().endsWith('%')?v/100*Math.min(w,h):v,Math.min(w,h)/2);
+   const key=[w,h,rad,innerWidth,innerHeight].join('|');if(key===inst.key)return;
+   if(inst.key)release(inst.key);const e=acquire(key,w,h,rad,innerWidth,innerHeight);inst.key=key;el.style.backdropFilter=`url(#${e.id})`;};
+  inst.schedule=()=>{if(debounce){clearTimeout(inst.to);inst.to=setTimeout(rebuild,debounce);}else{cancelAnimationFrame(inst.raf);inst.raf=requestAnimationFrame(rebuild);}};
+  new ResizeObserver(inst.schedule).observe(el);inst.schedule();}
+ let wt=0;addEventListener('resize',()=>{clearTimeout(wt);wt=setTimeout(()=>insts.forEach(i=>i.schedule()),180);},{passive:true});
+ // neu gerenderte Karten (Suche, Aufklappen) automatisch erfassen
+ new MutationObserver(()=>scan()).observe(document.querySelector('.app'),{childList:true,subtree:true});
+ function scan(){document.querySelectorAll('.app .glass, nav.tabs').forEach(el=>attach(el,{debounce:el.matches('details.group, .group')?180:0}));}
+ return{attach,scan};
+})();
+
+// Start
+layoutLens();paintLens();updateHeader();LG.scan&&LG.scan();
+
 </script>
 </body>
 </html>
