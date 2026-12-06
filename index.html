@@ -145,6 +145,35 @@ html[data-theme=dark] nav.tabs button.lit{color:#ff7a6e}
   box-shadow:inset 0 1px 0 var(--rim-top),inset 0 0 0 1px var(--rim-hair),0 2px 8px rgba(0,0,0,.06);
   -webkit-backdrop-filter:blur(6px) saturate(140%);backdrop-filter:blur(6px) saturate(140%)}
 section[hidden]{display:none}
+html[data-theme=dark]{--green:#5cc27f}
+.group.plain{margin-bottom:12px}
+button.row{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.row:active{background-color:rgba(127,127,127,.12)}
+.row .ic svg{width:19px;height:19px}
+.row .s a{color:var(--green);text-decoration:none;font-weight:600}
+.dt{width:46px;flex:none;text-align:center;border-radius:11px;padding:5px 0 4px;box-shadow:inset 0 0 0 1px var(--sep)}
+.dt b{display:block;font-size:1.12rem;line-height:1.1;color:var(--green);letter-spacing:-.02em}
+.dt span{display:block;font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.row.past{opacity:.55}
+.num{font-weight:700;font-variant-numeric:tabular-nums;color:var(--green);min-width:24px;text-align:right}
+.hint{font-size:.76rem;color:var(--muted);margin:-2px 8px 14px;line-height:1.4}
+.card.static{cursor:default}.card.static:active{transform:none}
+.card.static p{margin:0;font-size:.94rem;line-height:1.5;color:var(--fg)}
+.card.static p+p{margin-top:8px}.card.static .s2{color:var(--muted);font-size:.85rem}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{padding:14px 14px 12px}
+.tile b{display:block;font-size:1.4rem;line-height:1.1;letter-spacing:-.025em;color:var(--green);font-variant-numeric:tabular-nums}
+.tile span{display:block;margin-top:4px;font-size:.76rem;line-height:1.3;color:var(--muted)}
+.timeline .yr{width:112px;flex:none;font-weight:700;color:var(--green);font-size:.8rem;align-self:flex-start;padding-top:1px}
+.timeline .row{align-items:flex-start}
+.timeline .s{font-size:.88rem!important;color:var(--fg)!important;margin-top:0!important}
+.back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;font:inherit;font-size:1rem;font-weight:500;color:var(--green);padding:6px 2px;margin:-4px 0 0;cursor:pointer}
+.back:active{opacity:.5}
+#mehr{position:relative;overflow-x:clip}
+#mehr.pushed #moreRoot{position:absolute;top:0;left:0;right:0;pointer-events:none}
+#moreDetail,#moreRoot{will-change:transform}
+#moreDetail{touch-action:pan-y}
+.group.plain .row .ic:not([style]){width:30px;height:30px;font-size:.56rem;background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.2px var(--sep)}
 /* Logo als Kopf: gross beim Start, rutscht beim Scrollen 1:1 nach oben links in eine Glas-Kapsel */
 .brand{position:fixed;left:0;right:0;top:env(safe-area-inset-top);height:0;z-index:12;pointer-events:none}
 .brand .logo{position:absolute;left:0;top:0;width:250px;height:auto;transform-origin:0 0;will-change:transform;
@@ -218,6 +247,7 @@ html.lg-refract .brand .plate.glass{background:color-mix(in srgb,var(--menu) 82%
   <section id="news">
     <h2 class="large">Aktuelles</h2>
     <div id="newsList"></div>
+    <div id="newsExtra"></div>
     <a class="card glass" href="https://www.loehningen.ch" target="_blank" rel="noopener">
       <div class="meta">Alle Meldungen</div><h3>Zur Homepage der Gemeinde</h3>
       <p>Weitere Meldungen und den News-Mail-Abo finden Sie auf loehningen.ch.</p></a>
@@ -253,6 +283,12 @@ html.lg-refract .brand .plate.glass{background:color-mix(in srgb,var(--menu) 82%
     <div id="formList"></div>
   </section>
 
+  <!-- MEHR -->
+  <section id="mehr" hidden>
+    <div id="moreRoot"></div>
+    <div id="moreDetail" hidden></div>
+  </section>
+
   <p class="note">Inoffizieller Prototyp · Inhalte von loehningen.ch, Stand 6.12.2026.<br>Verbindlich sind die Angaben auf der Homepage der Gemeinde.</p>
 </div>
 
@@ -262,6 +298,7 @@ html.lg-refract .brand .plate.glass{background:color-mix(in srgb,var(--menu) 82%
   <button role="tab" data-tab="kontakte" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Kontakte</button>
   <button role="tab" data-tab="reglemente" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h8"/></svg>Reglemente</button>
   <button role="tab" data-tab="formulare" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 17l2 2 4-4"/></svg>Formulare</button>
+  <button role="tab" data-tab="mehr" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="7.8" cy="12" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><circle cx="16.2" cy="12" r=".9" fill="currentColor"/></svg>Mehr</button>
 </nav>
 
 <script>
@@ -397,6 +434,21 @@ const P={
  'Bauen':'<path d="M4 21V5h11l3 3M4 9h14M8 9v12M15 9l-4 4.5M15 13.5v3"/><path d="M2.5 21h19"/><rect x="13" y="16.5" width="4" height="3"/>',
  'Hunde & Tiere':'<circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="5.8" r="1.8"/><circle cx="14.5" cy="5.8" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 11.5c-3 0-5.5 4-5.5 6.2 0 1.8 1.6 2.3 3 2l2.5-.6 2.5.6c1.4.3 3-.2 3-2 0-2.2-2.5-6.2-5.5-6.2z"/>',
  'Erbschaft':'<path d="M7 3h11v15a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-2h11v2a3 3 0 0 0 3 3"/><path d="M7 3a3 3 0 0 0-3 3v1h3M10 8h5M10 12h5"/>',
+ 'Bauverwaltung':'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5h4v5"/>',
+ 'Siedlungsentwicklung':'<path d="M3 20h18M5 20V10l4-3 4 3v10M13 20v-7l3-2 3 2v7M8 13h2M8 16h2"/>',
+ 'Sport':'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c2.6 2.3 4 5.2 4 8.5s-1.4 6.2-4 8.5M12 3.5c-2.6 2.3-4 5.2-4 8.5s1.4 6.2 4 8.5M3.5 12h17"/>',
+ 'Musik':'<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+ 'Schützen':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
+ 'Gesundheit & Senioren':'<path d="M12 20.5s-8-4.6-8-10.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8 2.5c0 5.8-8 10.4-8 10.4z"/>',
+ 'Soziales':'<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14 14.3c.8-.2 1.6-.3 2.5-.3 2.5 0 4.3 1.5 5 4.5"/>',
+ 'Parteien':'<path d="M5 20V4M5 4h11l-2 3.5 2 3.5H5"/>',
+ 'Verschiedenes':'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+ 'Einkaufen':'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+ 'Gastronomie':'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 1-3 3.5-3 7h3"/>',
+ 'Bau & Handwerk':'<path d="m14.5 6.5 3 3M4 20l7.5-7.5M13 4l7 7-3 3-7-7z"/>',
+ 'Gesundheit & Kosmetik':'<path d="M12 3c3 4 5 6.5 5 9.5a5 5 0 0 1-10 0C7 9.5 9 7 12 3z"/>',
+ 'Fahrzeuge':'<path d="M5 16.5V11l2-5h10l2 5v5.5"/><path d="M3.5 16.5h17v2.5h-17zM5 11h14"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>',
+ 'Dienstleistungen':'<rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/>',
  'Weiteres':'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>'
 };
 const icon=g=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[g]||P.Weiteres}</svg>`;
@@ -656,6 +708,279 @@ const LG=(()=>{
  function scan(){document.querySelectorAll('.app .glass, nav.tabs').forEach(el=>attach(el,{debounce:el.matches('details.group, .group')?180:0}));}
  return{attach,scan};
 })();
+
+// ================= Weitere Inhalte der Homepage (Stand 6.12.2026) =================
+const TEMP_DOCS=[
+ ['Einladung Gemeindeversammlung 3.12.2026','PDF','/images/downloads/2026/23.11.2026/Einladung%20GV%2003.12.2026.pdf'],
+ ['Budget 2027','PDF','/images/downloads/2026/23.11.2026/2027%20Büchlein%20Formularsatz%20Budget%20Gemeinde%20zuhande.pdf'],
+ ['Finanzplan 2026–2030','PDF','/images/downloads/2026/23.11.2026/Fipla_26-30_HRM2_261019%20(1).pdf'],
+ ['Jahresrechnung 2025','PDF','/images/downloads/2026/Formularsatz_Jahresrechnung_2025_Gemeinde_Loehningen_Rev4_Final.pdf']];
+const EVENTS=[
+ {d:'2026-11-28',d2:'2026-11-29',t:'Abstimmungswochenende',s:'Urnenöffnung 10–11 Uhr'},
+ {d:'2026-12-03',t:'Gemeindeversammlung',s:'19.30 Uhr'}];
+const ABFALL=[
+ {t:'Sperrgut (Remondis)',d:['2026-01-14','2026-05-13','2026-08-05'],s:'Remondis mind. 2 Tage vorher kontaktieren: 052 643 11 88'},
+ {t:'Altpapier und Karton',d:['2026-02-24','2026-06-23','2026-11-03'],s:'ab 9 Uhr, getrennt bereitstellen'},
+ {t:'Giftsammlung',d:['2026-03-11'],s:'17–18 Uhr, Herrengasse'},
+ {t:'Häckseldienst',d:['2026-03-26','2026-10-22'],s:'jeweils 2 Tage ab 8 Uhr; Anmeldung bei der Kanzlei'}];
+const DOCS=[
+ ['Allgemein','Abfallverordnung','/images/downloads/abfallverordnung.pdf'],
+ ['Allgemein','Sicherheitskonzept für Veranstaltungen','/images/9.X_-_Sicherheitskonzept_2021_v1.1.pdf'],
+ ['Allgemein','Belegungsplan Sportanlage','/images/956.2_-_2025_Belegung_Turnhalle_ab_August_2025.pdf'],
+ ['Allgemein','Belegungsplan Turnhallensaal','/images/downloads/956.2_-_2025_Belegung_Saal_ab_August_2025.pdf'],
+ ['Allgemein','Benützungsreglement Saal Turnhalle','/images/000.1._-_Benützungsreglement_Saal_Turnhalle_2022-03.pdf'],
+ ['Allgemein','Fahrplan 2025','/images/downloads/Fahrplan_2025.pdf'],
+ ['Allgemein','Fahrradfahren im Wald','/images/20260430164803173.pdf'],
+ ['Allgemein','SPITEX Sprechstunden','/images/loehningen_sprechstunden_2026.pdf'],
+ ['Allgemein','Neuzuzügerbroschüre','/images/Neuzuzüger_Broschüre01-2026.pdf'],
+ ['Gemeinderat','Einladung Gemeindeversammlung 3.12.2026','/images/Einladung_GV_03.12.2026.pdf'],
+ ['Gemeinderat','Budget 2027','/images/2027_Büchlein_Formularsatz_Budget_Gemeinde_zuhande.pdf'],
+ ['Gemeinderat','Finanzplan 2026–2030','/images/Fipla_26-30_HRM2_261019_1.pdf'],
+ ['Gemeinderat','Einladung Gemeindeversammlung 3.6.2026','/images/EinladungGV03.06.2026.pdf'],
+ ['Gemeinderat','Rechnung 2025','/images/Formularsatz_Jahresrechnung_2025_Gemeinde_Löhningen_Rev3_print.pdf'],
+ ['Finanzen','Budget 2025','/images/downloads/2024/220.1-2025_Formularsatz_Budget_Gemeinde.pdf'],
+ ['Finanzen','Budget 2024','/images/220.1_-_2024__formularsatz_budget_gemeinde_231113.pdf'],
+ ['Finanzen','Rechnung 2023','/images/downloads/2024/221.1-2023%20Formularsatz_Jahresrechnung2023_Gemeinde%20Looehningen.pdf'],
+ ['Finanzen','Finanzplan 2024–2028','/images/downloads/2024/222.1-2024-2028_Finanzplan.pdf'],
+ ['Finanzen','Finanzplan 2023–2027','/images/222.1_-_2023_-2027_Finanzplan_mit_Steuerfuss_92_für_25-27.pdf'],
+ ['Bauverwaltung','Wann braucht es ein Baugesuch?','/images/Merkblatt_-_Wann_braucht_es_ein_Baugesuch_2021.pdf'],
+ ['Bauverwaltung','Denkmalpflege im Baubewilligungsverfahren','/images/downloads/formulare/Denkmalpflege_im_Baubewilligungsverfahren.PDF'],
+ ['Bauverwaltung','Zonenplan Baugebiet','/images/downloads/ZonenplanBaugebiet.pdf'],
+ ['Bauverwaltung','Bauvorschriften Im Winkel','/images/downloads/ImWinkel_Bauvorschriften.pdf'],
+ ['Bauverwaltung','Im Winkel – Plan 1 Erschliessung','/images/downloads/1-Erschliessung500.pdf'],
+ ['Bauverwaltung','Im Winkel – Plan 2 Bebauung und Umgebung','/images/downloads/2_BebauungundUmgebung500.pdf'],
+ ['Bauverwaltung','Im Winkel – Plan 3 Gestaltungsplan','/images/downloads/3_Gestaltungsplankonzept500.pdf'],
+ ['Bauverwaltung','Bauvorschriften Am Poort','/images/downloads/AmPoort_Bauvorschriften.pdf'],
+ ['Bauverwaltung','Quartierplan Am Poort','/images/downloads/AmPoort_Quartierplan2.pdf'],
+ ['Siedlungsentwicklung','Phasen und Dokumente (2025)','/images/downloads/formulare/00-SES_Löhningen_-_Deckblatt_Phasen_und_Dokumente_2025-11-18.pdf'],
+ ['Siedlungsentwicklung','Grundlagen und Analyse (2024)','/images/downloads/formulare/01-SES_L%C3%B6hningen_-_Grundlagen_Analyse_2024-05-30_def_kompr.pdf'],
+ ['Siedlungsentwicklung','Strategie (2025)','/images/downloads/formulare/02-SES_L%C3%B6hningen_-_Strategie_2025-07-04_def_kompr.pdf'],
+ ['Siedlungsentwicklung','Umsetzung und Massnahmen (2025)','/images/downloads/formulare/03-SES_L%C3%B6hningen_-_Umsetzung_-_Massnahmen_2025-07-04_def.pdf'],
+ ['Siedlungsentwicklung','Bericht Bevölkerungsumfrage (2024)','/images/downloads/formulare/04-SES_L%C3%B6hningen_-_Bericht_Bev%C3%B6lkerungsumfrage_2024-04-18.pdf']];
+const VEREINE=[
+ ['Sport','Männerriege Löhningen','Präsident Dominik Thomann','078 808 67 59','www.mr-loehningen.ch'],
+ ['Sport','Turnverein Löhningen','Raffael Strupler','','www.tvloehningen.ch'],
+ ['Sport','Damenturnverein Löhningen','Susanne Niederer','079 639 33 65',''],
+ ['Sport','Frauen-Fit Löhningen','Marlis Roost','079 211 52 88',''],
+ ['Sport','Radsport Löhningen','Präsidentin Sahra Walter','079 388 34 02','www.radsport-loehningen.ch'],
+ ['Sport','Spoort Freunde Löhningen','Thomas Gutschi','076 443 25 80',''],
+ ['Sport','VBG Klettgau','Sven Schmid','076 596 46 95','www.vbg-klettgau.ch'],
+ ['Musik','Musikgesellschaft Löhningen','Präsidentin Claudia Kunz-Müller','078 699 74 97','www.mg-loehningen.ch'],
+ ['Schützen','Feldschützengesellschaft Löhningen','Peter Erb','052 685 29 97','www.fsg-loehningen.ch'],
+ ['Schützen','Jungschützen Löhningen','Robert Brönnimann','','www.fsg-loehningen.ch'],
+ ['Schützen','Pistolenklub Löhningen','Präsident Roberto Lambro','079 365 66 56','www.pc-loehningen.ch'],
+ ['Gesundheit & Senioren','Senioren (ev.-ref. Kirchgemeinde)','Monique Walter','079 799 14 02','www.ref-sh.ch/loehningen-senioren'],
+ ['Gesundheit & Senioren','SPITEX Klettgau-Randen','Präsidentin Manuela Reutimann','052 633 44 88','www.spitex-klettgau-randen.ch'],
+ ['Soziales','Elternverein Löhningen','Kathrin Spörndli','079 948 28 65','eltern-loehningen.ch'],
+ ['Verschiedenes','IG Mehrzweckhalle Löhningen','Präsident Fredi Meyer','052 685 20 65','www.ig-mehrzweckhalle-loehningen.ch'],
+ ['Verschiedenes','Dartclub Löhningen','Präsident Dominik Strupler','',''],
+ ['Verschiedenes','Landfrauenverein Oberklettgau','Maja Leu','052 682 13 77',''],
+ ['Verschiedenes','Probierlöffelchuchi Klettgau','Präsident Hans Peter Schaible','052 685 21 85',''],
+ ['Verschiedenes','Schachclub','Bernhard Walter','052 685 30 58',''],
+ ['Parteien','SP Löhningen-Siblingen','Präsident Marco Bächtold','079 834 54 68',''],
+ ['Parteien','SVP Löhningen','Parteipräsident Yvan Meuwly','079 417 09 84','']];
+const GEWERBE=[
+ ['Einkaufen','Volg mit Post-Agentur','Hauptstrasse 35','052 685 19 45',''],
+ ['Einkaufen','Weinbaugenossenschaft Löhningen','Hauptstrasse 16','052 685 36 46','www.trotte.ch'],
+ ['Einkaufen','W&W Weinbau','Rössligasse 46','079 351 29 48','www.weinbau-ww.ch'],
+ ['Einkaufen','Blumen Diana','Hauptstrasse 61','052 685 50 48','www.blumen-diana.ch'],
+ ['Einkaufen','Polsterei Fuhrer','Hauptstrasse 10','079 919 88 42','www.polsterei-fuhrer.ch'],
+ ['Einkaufen','fotokarten.ch','Rietstrasse 12','079 944 12 21','www.fotokarten.ch'],
+ ['Einkaufen','zwölfhundertfüfzg grad','Industriestrasse 17','079 230 05 62','www.1250.ch'],
+ ['Gastronomie','Bistro Storchen','Herrengasse 26','052 682 13 73',''],
+ ['Bau & Handwerk','3dworks','Rietstrasse 13','078 842 78 44','www.3dworks.ch'],
+ ['Bau & Handwerk','Roger Müller Sanitär','Goldackerweg 32','052 685 24 77',''],
+ ['Bau & Handwerk','Malergeschäft Roland Schneller','Rössligasse 52','052 685 36 91',''],
+ ['Bau & Handwerk','roost KERAMIK','Industriestrasse 17','052 685 39 18','www.roostkeramik.ch'],
+ ['Bau & Handwerk','Brunner Andreas – Schreinerei, Holz und Design','Hauptstrasse 67','052 685 39 61','www.brunner-design-schreinerei.com'],
+ ['Bau & Handwerk','Walter & Bai AG – Prüfmaschinen','Industriestrasse 4','052 687 25 25','www.walterbai.com'],
+ ['Bau & Handwerk','Walter Zäune AG','Goldackerweg 31','052 685 23 85','www.walterzaeune.ch'],
+ ['Bau & Handwerk','Walter + Orbegoso Holzbau AG','Oberdorf 6','052 685 10 10','www.wo-holzbau.ch'],
+ ['Bau & Handwerk','Moser Elektro AG','Hauptstrasse 47','052 682 15 15','www.moser-elektro.ch'],
+ ['Gesundheit & Kosmetik','Coiffure Colette','Industriestrasse 13','079 262 19 83',''],
+ ['Gesundheit & Kosmetik','Gesundheit & Prävention / PMT (SwingWalking)','Töpferweg 4','052 685 33 49','www.naturalvital.ch'],
+ ['Gesundheit & Kosmetik','Pfläg+','Töpferweg 4','076 705 51 15',''],
+ ['Gesundheit & Kosmetik','Time to Move – Coaching und Training','Töpferweg 4','076 705 51 15',''],
+ ['Gesundheit & Kosmetik','Praxis für Craniosacral-Therapie','Sonnenblickweg 7','078 790 21 55','www.craniosacral-praxis.life'],
+ ['Gesundheit & Kosmetik','Face and Bodyline – Tattoo und Permanent Make-up','Hauptstrasse 39','079 816 46 68','www.faceandbodyline.ch'],
+ ['Fahrzeuge','Garage Kollbrunner GmbH (Stop+Go)','Hauptstrasse 79','052 685 30 00',''],
+ ['Fahrzeuge','Garage Walter','Hauptstrasse 11','052 685 26 60','www.garage-walter-gmbh.ch'],
+ ['Fahrzeuge','Schelling Landmaschinen GmbH','Goldackerweg 29','052 685 14 03','www.schelling-landmaschinen.ch'],
+ ['Dienstleistungen','Kunz-Druck AG','Industriestrasse 1','052 685 27 35','www.kunz-druckag.ch'],
+ ['Dienstleistungen','Talrose.ch – Informatik','Oberdorf 14','052 685 38 91','www.talrose.ch'],
+ ['Dienstleistungen','WebCom 2000 – Computerschulungen','Rietstrasse 16','052 682 25 35','www.webcom2000.ch'],
+ ['Dienstleistungen','HRM Bau und Invest AG','Im Gwerb 2','052 687 14 14','www.hrm-immo.ch'],
+ ['Dienstleistungen','Goldbühl GmbH','Bühlweg 6','052 685 14 03',''],
+ ['Dienstleistungen','Treuhand Hallauer GmbH','Haldeweg 13','052 685 50 80','www.treuhand-hallauer.ch'],
+ ['Dienstleistungen','Treuhand Tanner GmbH','Schützengasse 25','052 685 15 00','']];
+const LINKS=[
+ ['Kanton & Region','Kanton Schaffhausen','https://sh.ch/CMS/Webseite/Kanton-Schaffhausen-1756-DE.html'],
+ ['Kanton & Region','Geoportal Schaffhausen','https://map.geo.sh.ch'],
+ ['Kanton & Region','Steuerveranlagung','https://sh.ch/CMS/frontend/index.jsp?contentid=110769&language=DE&globalshared=true'],
+ ['Kanton & Region','SchaffhauserLand','https://schaffhauserland.ch'],
+ ['Kanton & Region','Gemeinde Beringen','https://www.beringen.ch'],
+ ['Kanton & Region','Randenkommission','https://www.randenkommission.de/'],
+ ['Wohnen & Bauen','Baulanddatenbank Kanton','https://standort.sh.ch/CMS/Webseite/Standortf-rderung-Kanton-Schaffhausen/Leben-und-Arbeiten-2276032-DE.html'],
+ ['Wohnen & Bauen','Immobilien (newhome.ch)','https://www.newhome.ch'],
+ ['Wohnen & Bauen','Wasserversorgung Löhningen – Trinkwasser','https://trinkwasser.ch/de/versorger/1160/wasserversorgung-lohningen'],
+ ['Wohnen & Bauen','Vernetzungsprojekt Beringen-Löhningen-Neuhausen','https://www.vernetzung-beringen-loehningen-neuhausen.ch'],
+ ['Wohnen & Bauen','Invasive Pflanzen (BAFU)','https://www.bafu.admin.ch/bafu/de/home/themen/biodiversitaet.html'],
+ ['Dienste','Strafregisterauszug','https://www.e-service.admin.ch/crex/cms/content/strafregister/uebersicht_de'],
+ ['Dienste','Jugendarbeit & Jugendberatung Schaffhausen','https://www.jash.ch'],
+ ['Abfall','ASR Abfallverband','https://www.asr.ch'],
+ ['Abfall','Abfall Schaffhausen','https://www.abfall-sh.ch']];
+const SCHUL='https://www.loehningen.ch/schule/index.php/';
+const SCHULE_LINKS=[
+ ['Informationen','Agenda','informationen/agenda'],['Informationen','Ferienkalender','informationen/ferienkalender'],
+ ['Informationen','Schul-Infos','informationen/schul-infos'],['Informationen','Absenzen und Jokertage','informationen/absenzen-jokertage'],
+ ['Informationen','Eintritt Kindergarten','informationen/eintritt-kindergarten'],['Informationen','Schulweg','informationen/schulweg'],
+ ['Informationen','Schulhausregeln','informationen/schulhausregeln'],['Informationen','Schneesportlager','informationen/schneesportlager'],
+ ['Über uns','Kindergarten','ueber/kindergarten'],['Über uns','Primarschule','ueber/primarschule'],['Über uns','Lehrpersonen','ueber/lehrpersonen'],
+ ['Über uns','Schulleitung','ueber/schulleitung'],['Über uns','Schulbehörde','ueber/schulbehoerde'],['Über uns','Elternarbeit','ueber/elternarbeit'],
+ ['Angebote','Integrative Schulform (ISF)','angebote/isf-integrative-schulform'],['Angebote','Deutsch als Zweitsprache (DaZ)','angebote/daz-deutsch-als-zweitsprache'],
+ ['Angebote','Schulsozialarbeit','angebote/schulsozialarbeit'],['Angebote','Logopädie','angebote/logopaedie'],
+ ['Angebote','Schulinterne Angebote','angebote/schulinterne-angebote'],['Angebote','Externe Angebote (u. a. Mittagstisch)','angebote/externe-angebote']];
+
+// ---------- Hilfen ----------
+const TODAY=new Date(new Date().toDateString());
+const pd=s=>new Date(s+'T00:00:00');
+const fmtD=(s,opt={weekday:'short',day:'numeric',month:'long'})=>pd(s).toLocaleDateString('de-CH',opt);
+const web=w=>w?(w.startsWith('http')?w:'https://'+w):'';
+const MI={ // zusätzliche Icons (Linienstil)
+ abfall:'<path d="M4 6.5h16M9.5 6.5V4h5v2.5M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/>',
+ docs:'<path d="M3.5 7V19h17V9h-9l-2-2.5h-6z"/>',
+ kalender:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ vereine:'<circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.2"/><circle cx="19" cy="10" r="2.2"/><path d="M6.5 20c.5-3.5 2.8-5.5 5.5-5.5s5 2 5.5 5.5M1.8 18.5c.3-2.2 1.6-3.5 3.2-3.5M22.2 18.5c-.3-2.2-1.6-3.5-3.2-3.5"/>',
+ kirche:'<path d="M12 2.5v5M9.8 4.7h4.4M7 21v-9l5-4.5 5 4.5v9M4 21h16M10.5 21v-3.5a1.5 1.5 0 0 1 3 0V21"/>',
+ gewerbe:'<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5c0 1.5 1.1 2.5 2.7 2.5S9.3 11 9.3 9.5c0 1.5 1.2 2.5 2.7 2.5s2.7-1 2.7-2.5c0 1.5 1.1 2.5 2.6 2.5S20 11 20 9.5M5.5 12v8.5h13V12M10 20.5v-5h4v5"/>',
+ haus:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><circle cx="12" cy="14" r="1.6"/><path d="M12 15.6V18"/>',
+ schule:'<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c1.5 1.5 3.5 2.3 5.5 2.3s4-.8 5.5-2.3V11M21.5 9v5"/>',
+ zahlen:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ geschichte:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+ wein:'<circle cx="9" cy="10" r="2.3"/><circle cx="15" cy="10" r="2.3"/><circle cx="12" cy="14" r="2.3"/><circle cx="9" cy="18" r="2.3"/><circle cx="15" cy="18" r="2.3"/><path d="M12 7.7V3.5M12 5c1.5-1.5 3.5-1.5 5 0"/>',
+ rundgang:'<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.4 6"/><path d="M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.2-1.2"/>',
+ info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.1"/>',
+ mehr:'<circle cx="12" cy="12" r="9"/><circle cx="7.8" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="16.2" cy="12" r=".9"/>'};
+const mic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${MI[k]}</svg>`;
+const telA=p=>p?`<a class="act" href="${tel(p)}">${esc(p)}</a>`:'';
+const glassList=(rows)=>`<div class="glass group plain">${rows.join('')}</div>`;
+const linkRow=(t,s,href,ext=true)=>`<a class="row" href="${href}" ${ext?'target="_blank" rel="noopener"':''}><div class="tx"><div class="t">${esc(t)}</div>${s?`<div class="s">${esc(s)}</div>`:''}</div>${chev}</a>`;
+const section=(t)=>`<div class="group-title">${esc(t)}</div>`;
+const searchBox=(id,ph)=>`<div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="${id}" type="search" placeholder="${ph}"></div>`;
+const upcoming=()=>{const ev=EVENTS.filter(e=>pd(e.d2||e.d)>=TODAY).map(e=>({d:e.d,t:e.t,s:e.s}));
+ ABFALL.forEach(a=>a.d.filter(d=>pd(d)>=TODAY).forEach(d=>ev.push({d,t:a.t,s:a.s})));return ev.sort((a,b)=>pd(a.d)-pd(b.d));};
+const dateTile=d=>{const x=pd(d);return `<div class="dt"><b>${x.getDate()}</b><span>${x.toLocaleDateString('de-CH',{month:'short'})}</span></div>`;};
+
+// ---------- Detailseiten ----------
+const PAGES={
+ abfall:{t:'Abfallentsorgung',i:'abfall',g:'Online-Schalter',render:()=>{
+  const next=[];ABFALL.forEach(a=>a.d.filter(d=>pd(d)>=TODAY).forEach(d=>next.push({d,...a})));next.sort((a,b)=>pd(a.d)-pd(b.d));
+  return `${section('Nächste Abfuhren')}${glassList(next.length?next.map(n=>`<div class="row">${dateTile(n.d)}<div class="tx"><div class="t">${esc(n.t)}</div><div class="s">${esc(fmtD(n.d,{weekday:'long'}))} · ${esc(n.s)}</div></div></div>`)
+   :[`<div class="row"><div class="tx"><div class="t">Termine 2027 noch nicht publiziert</div><div class="s">Alle Abfuhrdaten 2026 sind vorbei. Die neuen Daten folgen auf loehningen.ch.</div></div></div>`])}
+  ${section('Regelmässig')}${glassList([
+   `<div class="row"><div class="tx"><div class="t">Grünabfall</div><div class="s">April–November wöchentlich, Dezember–März am letzten Freitag des Monats. Nur mit grünem Bio-Müllbeutel und Jahresvignette (bei der Gemeindeverwaltung).</div></div></div>`,
+   `<div class="row"><div class="tx"><div class="t">Hauskehricht</div><div class="s">Mit Gebührenmarken, erhältlich im Volg.</div></div></div>`,
+   `<div class="row"><div class="tx"><div class="t">Entsorgungsplatz</div><div class="s">Container für Altpapier und Karton, werktags 8–20 Uhr. Grosse Kartonmengen aus Gewerbe: Abfallcenter Beringen oder KBA Hard.</div></div></div>`])}
+  ${section('Sperrgut-Marken pro Gegenstand')}${glassList([['Stuhl','1'],['Sessel','2'],['Sofa, pro Sitz','2'],['Tisch bis 4 Personen','3'],['Matratze bis 90 cm','4'],['Matratze über 90 cm','6']].map(([a,b])=>`<div class="row"><div class="tx"><div class="t">${a}</div></div><span class="num">${b}</span></div>`))}
+  <p class="hint">Sperrgut max. 25 kg pro Stück. Häckseldienst: 15 Minuten pro Haushalt und Jahr gratis, nur verholzte Ware ohne Wurzeln.</p>
+  ${section('Kontakt')}${glassList([`<div class="row"><div class="tx"><div class="t">Remondis (Sperrgut)</div></div>${telA('052 643 11 88')}</div>`,
+   `<div class="row"><div class="tx"><div class="t">Gemeindekanzlei</div><div class="s">Anmeldung Häckseldienst, Grünvignette</div></div>${telA('052 685 24 40')}</div>`,
+   linkRow('Abfallverordnung','PDF',url('/images/downloads/abfallverordnung.pdf')),linkRow('Abfall Schaffhausen','abfall-sh.ch','https://www.abfall-sh.ch')])}`;}},
+ dokumente:{t:'Dokumente',i:'docs',g:'Online-Schalter',render:()=>`${searchBox('qDoc','Dokument suchen, z. B. Budget')}<div class="tools" id="docTools"></div><div id="docList"></div>`,
+  after:()=>makeList({data:DOCS,key:d=>d[0],label:d=>d[1],match:d=>d[1]+' '+d[0],render:(d,q)=>docRow([d[0],d[1],'',d[2]],q),listId:'docList',qId:'qDoc',toolsId:'docTools'})},
+ links:{t:'Links',i:'link',g:'Online-Schalter',render:()=>{const gs=[...new Set(LINKS.map(l=>l[0]))];
+  return gs.map(g=>section(g)+glassList(LINKS.filter(l=>l[0]===g).map(l=>linkRow(l[1],new URL(l[2]).hostname.replace(/^www\./,''),l[2])))).join('');}},
+ veranstaltungen:{t:'Veranstaltungen',i:'kalender',g:'Dorfleben',render:()=>{const up=upcoming(),past=EVENTS.filter(e=>pd(e.d2||e.d)<TODAY);
+  return `${section('Demnächst')}${glassList(up.length?up.map(e=>`<div class="row">${dateTile(e.d)}<div class="tx"><div class="t">${esc(e.t)}</div><div class="s">${esc(fmtD(e.d,{weekday:'long'}))} · ${esc(e.s)}</div></div></div>`)
+   :[`<div class="row"><div class="tx"><div class="t">Zurzeit keine Termine publiziert</div><div class="s">Neue Anlässe erscheinen hier, sobald die Gemeinde sie veröffentlicht.</div></div></div>`])}
+  ${past.length?section('Vergangen')+glassList(past.map(e=>`<div class="row past">${dateTile(e.d)}<div class="tx"><div class="t">${esc(e.t)}</div><div class="s">${esc(e.s)}</div></div></div>`)):''}
+  ${glassList([linkRow('Veranstaltungskalender auf loehningen.ch','',url('/dorfleben/veranstaltungen'))])}`;}},
+ vereine:{t:'Vereine',i:'vereine',g:'Dorfleben',render:()=>`${searchBox('qVer','Verein oder Person suchen')}<div class="tools" id="verTools"></div><div id="verList"></div>`,
+  after:()=>makeList({data:VEREINE,key:v=>v[0],label:v=>v[1],match:v=>v.join(' '),listId:'verList',qId:'qVer',toolsId:'verTools',
+   render:(v,q)=>`<div class="row"><div class="tx"><div class="t">${hl(v[1],q)}</div><div class="s">${hl(v[2],q)}${v[4]?` · <a href="${web(v[4])}" target="_blank" rel="noopener">${esc(v[4].replace(/^www\./,''))}</a>`:''}</div></div>${telA(v[3])}</div>`})},
+ kirche:{t:'Kirche',i:'kirche',g:'Dorfleben',render:()=>`<div class="glass card static"><p>Die reformierte Kirche steht seit fast 400 Jahren am südlichen Dorfrand und wird von Löhningen und Guntmadingen gemeinsam genutzt.</p></div>
+  ${glassList([`<div class="row"><div class="tx"><div class="t">Pfarramt evang.-ref. Löhningen</div><div class="s">Lukas Huber · Kloster 3</div></div>${telA('079 824 82 24')}</div>`,
+   linkRow('Gottesdienste und Anlässe','ref-sh.ch','https://www.ref-sh.ch/kg/loehningen'),linkRow('Senioren der Kirchgemeinde','ref-sh.ch','https://www.ref-sh.ch/loehningen-senioren')])}`},
+ gewerbe:{t:'Gewerbe',i:'gewerbe',g:'Wirtschaft',render:()=>`${searchBox('qGew','Betrieb oder Branche suchen')}<div class="tools" id="gewTools"></div><div id="gewList"></div>`,
+  after:()=>makeList({data:GEWERBE,key:v=>v[0],label:v=>v[1],match:v=>v.join(' '),listId:'gewList',qId:'qGew',toolsId:'gewTools',
+   render:(v,q)=>`<div class="row"><div class="tx"><div class="t">${hl(v[1],q)}</div><div class="s">${hl(v[2],q)}${v[4]?` · <a href="${web(v[4])}" target="_blank" rel="noopener">${esc(v[4].replace(/^www\./,''))}</a>`:''}</div></div>${telA(v[3])}</div>`})},
+ liegenschaften:{t:'Liegenschaften & Bauland',i:'haus',g:'Wirtschaft',render:()=>`<div class="glass card static"><p>Freie Mietwohnungen, Häuser oder Bauland zum Verkauf in Löhningen? Melden Sie sich bei der Gemeindekanzlei, sie nimmt die Angebote auf.</p></div>
+  ${glassList([`<div class="row"><div class="tx"><div class="t">Gemeindekanzlei</div><div class="s">info@loehningen.ch</div></div>${telA('052 685 24 40')}</div>`,
+   linkRow('Baulanddatenbank Kanton Schaffhausen','standort.sh.ch','https://standort.sh.ch/CMS/Webseite/Standortf-rderung-Kanton-Schaffhausen/Leben-und-Arbeiten-2276032-DE.html'),
+   linkRow('Immobilien in der Region','newhome.ch','https://www.newhome.ch')])}`},
+ schule:{t:'Schule Löhningen',i:'schule',g:'Bildung',render:()=>{const gs=[...new Set(SCHULE_LINKS.map(l=>l[0]))];
+  return `<div class="glass card static"><p>Kindergarten und Primarschule bis zur 6. Klasse, mit Integrativer Schulform, Deutsch als Zweitsprache, Hausaufgabenhilfe, Mittagstisch und Makerspace.</p><p class="s2">Schulgasse 22, 8224 Löhningen</p></div>
+  ${section('Kontakt')}${glassList([`<div class="row"><div class="tx"><div class="t">Schulleitung und Sekretariat</div><div class="s">Bürozeiten Montag- und Donnerstagmorgen</div></div>${telA('052 687 15 30')}</div>`,
+   `<div class="row"><div class="tx"><div class="t">Kindergarten</div></div>${telA('052 685 13 70')}</div>`,
+   `<div class="row"><div class="tx"><div class="t">Schule – nur Notfall</div></div>${telA('052 685 23 49')}</div>`,
+   linkRow('E-Mail Schule','psloehningen@schulensh.ch','mailto:psloehningen@schulensh.ch',false)])}
+  ${gs.map(g=>section(g)+glassList(SCHULE_LINKS.filter(l=>l[0]===g).map(l=>linkRow(l[1],'',SCHUL+l[2])))).join('')}`;}},
+ zahlen:{t:'Löhningen in Zahlen',i:'zahlen',g:'Portrait',render:()=>{const T=(v,l)=>`<div class="glass tile"><b>${v}</b><span>${l}</span></div>`;
+  return `${section('Bevölkerung · 31.12.2025')}<div class="tiles">${T('1661','Einwohnerinnen und Einwohner')}${T('1396','Schweizerinnen und Schweizer')}${T('219','Ortsbürgerinnen und Ortsbürger')}${T('480 m','über Meer')}</div>
+  ${section('Fläche')}<div class="tiles">${T('682.7 ha','Gemeindegebiet')}${T('373.2 ha','Landwirtschaft')}${T('256.1 ha','Wald')}${T('11.4 ha','Reben')}</div>
+  ${section('Verkehr und Verwaltung')}<div class="tiles">${T('8 km','nach Schaffhausen')}${T('50','Busse pro Tag und Richtung')}${T('93 %','Steuerfuss 2026')}${T('5','Mitglieder Gemeinderat')}</div>
+  <p class="hint">Quelle: loehningen.ch, Portrait</p>`;}},
+ geschichte:{t:'Geschichte',i:'geschichte',g:'Portrait',render:()=>`<div class="glass group plain timeline">${[
+   ['779','Erste urkundliche Erwähnung, als erster Ort im heutigen Kanton: Eine Frau schenkt dem Kloster St. Gallen Land.'],
+   ['1112–1400','Die Adelsfamilie von Löhningen ist belegt und lebt zeitweise in Schaffhausen.'],
+   ['Spätmittelalter','Das Heiliggeist-Spital Schaffhausen wird grösster Grundbesitzer im Dorf.'],
+   ['1529','Mit der Reformation gehen Klostergüter und Gerichtsbarkeit an Schaffhausen.'],
+   ['1654','Älteste erhaltene Gemeindeordnung.'],
+   ['1798–1831','Aus dem Untervogt wird ein Präsident, ab 1831 gibt es einen Gemeinderat.'],
+   ['2029','1250 Jahre Löhningen.']].map(([y,t])=>`<div class="row"><div class="yr">${y}</div><div class="tx"><div class="s">${t}</div></div></div>`).join('')}</div>
+   ${glassList([linkRow('Ganze Geschichte auf loehningen.ch','',url('/portrait/geschichte'))])}`},
+ weinbau:{t:'Weinbau',i:'wein',g:'Portrait',render:()=>`<div class="glass card static"><p>Der Rebbau macht Löhningen über die Region hinaus bekannt, besonders mit dem Schaffhauser Riesling-Sylvaner. Gepflegt werden die 11.4 ha Reben nach den Grundsätzen der integrierten Produktion. In der Trotte gibt es regelmässig Ausstellungen mit Degustation.</p></div>
+  ${glassList([`<div class="row"><div class="tx"><div class="t">Weinbaugenossenschaft Löhningen</div><div class="s">Hauptstrasse 16 · <a href="https://www.trotte.ch" target="_blank" rel="noopener">trotte.ch</a></div></div>${telA('052 685 36 46')}</div>`,
+   `<div class="row"><div class="tx"><div class="t">W&amp;W Weinbau</div><div class="s">Rössligasse 46 · <a href="https://www.weinbau-ww.ch" target="_blank" rel="noopener">weinbau-ww.ch</a></div></div>${telA('079 351 29 48')}</div>`])}`},
+ rundgang:{t:'Rundgang',i:'rundgang',g:'Portrait',render:()=>glassList([
+   ['Spitaltrotte','Sehenswertes Gebäude von 1604 mit einer noch funktionierenden Baumpresse von 1713.'],
+   ['Dorfkirche','Am südlichen Dorfrand, gemeinsam genutzt von Löhningen und Guntmadingen.'],
+   ['Dorfzentrum','Volg mit Postagentur und Bankautomat.'],
+   ['Randen','Naherholungsgebiet direkt am nördlichen Dorfrand.']].map(([t,s])=>`<div class="row"><div class="tx"><div class="t">${t}</div><div class="s">${s}</div></div></div>`))
+   +glassList([linkRow('Rundgang auf loehningen.ch','',url('/portrait/rundgang'))])},
+ impressum:{t:'Impressum',i:'info',g:'Info',render:()=>`<div class="glass card static"><p><b>Gemeinde Löhningen</b>, vertreten durch die Gemeindekanzlei, Herrengasse 23, 8224 Löhningen.</p>
+  <p class="s2">Diese App ist ein inoffizieller Prototyp. Inhalte von loehningen.ch, Stand 6.12.2026. Verbindlich sind die Angaben auf der Homepage der Gemeinde.</p></div>
+  ${glassList([linkRow('Impressum loehningen.ch','',url('/impressum')),linkRow('Datenschutz loehningen.ch','',url('/datenschutz'))])}`}};
+
+// ---------- "Mehr"-Übersicht ----------
+function renderMore(){const gs=[...new Set(Object.values(PAGES).map(p=>p.g))];
+ document.getElementById('moreRoot').innerHTML=`<h2 class="large">Mehr</h2>`+gs.map(g=>section(g)+`<div class="glass group plain">${Object.entries(PAGES).filter(([,p])=>p.g===g)
+  .map(([k,p])=>`<button class="row nav" data-page="${k}"><div class="ic" style="background:${k==='abfall'?G:G}">${mic(p.i)}</div><div class="tx"><div class="t">${esc(p.t)}</div></div>${chev}</button>`).join('')}</div>`).join('');}
+renderMore();
+
+// ---------- Aktuelles: Termine + aktuelle Unterlagen ----------
+(function(){const up=upcoming().slice(0,3);let h='';
+ if(up.length)h+=section('Nächste Termine')+glassList(up.map(e=>`<div class="row">${dateTile(e.d)}<div class="tx"><div class="t">${esc(e.t)}</div><div class="s">${esc(e.s)}</div></div></div>`));
+ h+=section('Aktuelle Unterlagen')+glassList(TEMP_DOCS.map(d=>docRow(['',d[0],d[1],d[2]],'')));
+ document.getElementById('newsExtra').innerHTML=h;})();
+
+let closeByGesture=0;
+// ---------- Navigation: Detailseite hineinschieben (Feder), zurück per Button, Browser-Zurück oder Randwisch ----------
+const moreSec=document.getElementById('mehr'),root=document.getElementById('moreRoot'),detail=document.getElementById('moreDetail');
+let curPage=null,rootScroll=0;
+const navX=new Spring(0,{response:.4,damping:1,precision:.5},x=>{const w=moreSec.offsetWidth||innerWidth;
+ detail.style.transform=`translateX(${x}px)`;root.style.transform=`translateX(${-(1-x/w)*w*.25}px)`;root.style.opacity=Math.max(0,x/w);});
+function openPage(k,push=true){const p=PAGES[k];if(!p)return;curPage=k;rootScroll=scrollY;
+ detail.innerHTML=`<button class="back" type="button">${chevL}Mehr</button><h2 class="large">${esc(p.t)}</h2>${p.render()}`;
+ p.after&&p.after();detail.hidden=false;moreSec.classList.add('pushed');
+ if(push)history.pushState({page:k},'');
+ window.scrollTo(0,0);updateHeader();
+ const w=moreSec.offsetWidth;navX.set(w);navX.to(0,{onRest:()=>{root.style.visibility='hidden';}});haptic();}
+function closePage(velocity=0){if(!curPage)return;curPage=null;root.style.visibility='';
+ const w=moreSec.offsetWidth;navX.to(w,{velocity,onRest:()=>{detail.hidden=true;detail.innerHTML='';moreSec.classList.remove('pushed');root.style.transform='';root.style.opacity='';window.scrollTo(0,rootScroll);updateHeader();}});}
+const chevL='<svg width="10" height="17" viewBox="0 0 10 17" aria-hidden="true"><path d="M8.5 1.5 1.5 8.5l7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+root.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)openPage(b.dataset.page);});
+detail.addEventListener('click',e=>{if(e.target.closest('.back')){history.state&&history.state.page?history.back():closePage();}});
+addEventListener('popstate',()=>{if(curPage){closePage(closeByGesture);closeByGesture=0;}});
+// Randwisch (nur als Home-Bildschirm-App, wo es keine System-Geste gibt): folgt dem Finger 1:1
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+let ew=null;const evt=new VTrack();
+detail.addEventListener('pointerdown',e=>{if(!standalone||!curPage||e.clientX>24)return;ew={id:e.pointerId,x0:e.clientX};evt.reset();evt.add(e.clientX);detail.setPointerCapture(e.pointerId);navX.stop();root.style.visibility='';});
+detail.addEventListener('pointermove',e=>{if(!ew||e.pointerId!==ew.id)return;evt.add(e.clientX);const dx=Math.max(0,e.clientX-ew.x0);navX.value=dx;navX.onUpdate(dx);});
+const ewEnd=e=>{if(!ew||e.pointerId!==ew.id)return;ew=null;const v=evt.v,proj=navX.value+project(v);
+ if(proj>moreSec.offsetWidth/2){history.state&&history.state.page?(curPage&&(closeByGesture=v),history.back()):closePage(v);}else navX.to(0,{velocity:v,onRest:()=>{root.style.visibility='hidden';}});};
+detail.addEventListener('pointerup',ewEnd);detail.addEventListener('pointercancel',ewEnd);
 
 // Start
 layoutLens();paintLens();layoutBrand();LG.scan&&LG.scan();LG.attach(plate);
