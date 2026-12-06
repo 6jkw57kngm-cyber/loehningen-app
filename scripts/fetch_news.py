@@ -156,6 +156,45 @@ def parse_article(page, url, title=""):
     return "".join(str(c) for c in wrap.children).strip(), teaser
 
 
+PAGES = {  # feste Seiten, deren ganzer Text in der App erscheint
+    "zahlen": ("Löhningen in Zahlen", "/portrait/gemeinde-loehningen-in-zahlen"),
+    "geschichte": ("Geschichte", "/portrait/geschichte"),
+    "weinbau": ("Weinbau", "/portrait/weinbau"),
+    "rundgang": ("Rundgang", "/portrait/rundgang"),
+}
+
+
+def write_if_changed(path, data):
+    try:
+        current = json.load(open(path, encoding="utf-8"))
+        current.pop("updated", None)
+    except Exception:
+        current = None
+    if current == data:
+        print(path, "keine Aenderung")
+        return
+    data = {"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), **data}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    print(path, "geschrieben")
+
+
+def update_pages(path):
+    try:
+        old = json.load(open(path, encoding="utf-8")).get("pages", {})
+    except Exception:
+        old = {}
+    pages = {}
+    for key, (title, u) in PAGES.items():
+        try:
+            html, _ = parse_article(get(BASE + u), BASE + u, title)
+        except Exception as e:
+            print("Fehler", u, e, file=sys.stderr)
+            html = None
+        pages[key] = {"t": title, "u": u, "html": html or (old.get(key) or {}).get("html")}
+    write_if_changed(path, {"pages": pages})
+
+
 def main(path):
     items = parse_list(get(LIST_URL))[:MAX_ITEMS]
     if not items:
@@ -190,4 +229,6 @@ def main(path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "data/news.json")
+    out = sys.argv[1] if len(sys.argv) > 1 else "data/news.json"
+    main(out)
+    update_pages(out.replace("news.json", "pages.json"))
