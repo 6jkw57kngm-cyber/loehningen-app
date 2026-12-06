@@ -233,6 +233,31 @@ html.lg-refract .brand .plate.glass{background:color-mix(in srgb,var(--menu) 82%
   html[data-theme=dark]{--border:rgba(255,255,255,.5);--muted:#d0d2da;--sep:rgba(255,255,255,.3)}
   .glass,header.top,nav.tabs{background:var(--menu)!important}
 }
+
+/* Meldungen als Karte-Button + Sheet */
+button.card{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.sheet-wrap{position:fixed;inset:0;z-index:40}
+.sheet-wrap[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.32);opacity:0}
+html.sheet-open,html.sheet-open body{overflow:hidden}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;max-height:calc(100% - env(safe-area-inset-top) - 28px);
+  display:flex;flex-direction:column;border-radius:26px 26px 0 0!important;outline:none;will-change:transform;
+  background:color-mix(in srgb,var(--menu) 86%,transparent)!important;padding-bottom:env(safe-area-inset-bottom)}
+html.lg-refract .sheet{background:color-mix(in srgb,var(--menu) 90%,transparent)!important}
+.sheet-head{position:relative;flex:none;height:46px;touch-action:none;cursor:grab}
+.grabber{position:absolute;left:50%;top:7px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--muted);opacity:.45}
+.done{position:absolute;right:12px;top:10px;border:0;background:none;font:inherit;font-weight:600;font-size:1rem;color:var(--green);padding:6px 6px;cursor:pointer}
+.done:active{opacity:.5}
+.sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 22px 28px}
+.sheet-body .meta{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.sheet-body h2{font-size:1.45rem;line-height:1.15;letter-spacing:-.02em;margin:6px 0 14px}
+.sheet-body h4{font-size:.94rem;margin:20px 0 6px;letter-spacing:-.01em}
+.sheet-body p,.sheet-body li{font-size:.94rem;line-height:1.55;margin:0 0 8px}
+.sheet-body ul{padding-left:1.1em;margin:0 0 8px}
+.sheet-body .by{color:var(--muted);font-size:.82rem}
+.sheet-body .group{margin-top:16px}
+.orig{display:block;margin-top:22px;font-size:.88rem;font-weight:600;color:var(--green);text-decoration:none}
+@media (prefers-reduced-transparency:reduce){.sheet{background:var(--menu)!important}}
 </style>
 </head>
 <body ontouchstart="">
@@ -402,8 +427,7 @@ const chev='<svg class="chev" width="8" height="14" viewBox="0 0 8 14"><path d="
 const initials=n=>n.replace(/^Dr\.( med\. univ\.)? /,'').split(/[\s–-]+/).filter(w=>/^[A-ZÄÖÜ]/.test(w)).slice(0,2).map(w=>w[0]).join('');
 
 // News
-document.getElementById('newsList').innerHTML=NEWS.map(n=>`<a class="card glass" href="${url(n.u)}" target="_blank" rel="noopener">
- <div class="meta">${esc(n.d)}</div><h3>${esc(n.t)}</h3><p>${esc(n.s)}</p><span class="more">Weiterlesen ›</span></a>`).join('');
+
 
 // Opening hours
 (function(){const now=new Date(),wd=now.getDay(),idx=(wd+6)%7,min=now.getHours()*60+now.getMinutes();
@@ -981,6 +1005,57 @@ detail.addEventListener('pointermove',e=>{if(!ew||e.pointerId!==ew.id)return;evt
 const ewEnd=e=>{if(!ew||e.pointerId!==ew.id)return;ew=null;const v=evt.v,proj=navX.value+project(v);
  if(proj>moreSec.offsetWidth/2){history.state&&history.state.page?(curPage&&(closeByGesture=v),history.back()):closePage(v);}else navX.to(0,{velocity:v,onRest:()=>{root.style.visibility='hidden';}});};
 detail.addEventListener('pointerup',ewEnd);detail.addEventListener('pointercancel',ewEnd);
+
+// ================= Meldungen im Sheet (iOS-Bottom-Sheet, Liquid-Glass-Modalstufe) =================
+const NEWS_BODY={
+ 1029:`<p class="by">Marcel Müller, Gemeindepräsident</p>
+  <h4>Baugesuche</h4><ul>
+   <li><b>Tiziano und Sandra Mottola, Hügelweg 8:</b> Voliere für Wachteln an der Westseite des Wohnhauses.</li>
+   <li><b>Silvia Hamburger, GB Nr. 639:</b> Wiederaufbau eines vom Sturm zerstörten Häuschens in gleicher Grösse.</li>
+   <li><b>Nicole Gasser, Lättenstrasse 5A:</b> Pergola bei der Liegenschaft.</li></ul>
+  <h4>Mehrzweckhalle / Kindergarten</h4><p>Für die Projektierung braucht es Aufnahmen von Gebäude und Gelände. Sie erfolgen in den nächsten Wochen und werden aus dem Wettbewerbsbudget bezahlt.</p>
+  <h4>Öffentliche Beleuchtung</h4><p>Die Strassenlampen brannten am Morgen teilweise nicht wie gewohnt. Grund war ein Problem mit der Tag-/Nachtschaltung. Normalerweise gehen die Lampen um 5.15 Uhr an.</p>
+  <h4>Personelles</h4><p>Mirjam Brönnimann gibt die Stellvertretung der Weibelin Vanessa Kowalski per 31. Dezember 2026 ab. Die Gemeinde sucht eine Nachfolge: Interessierte melden sich bei der Gemeindekanzlei.</p>
+  <div class="glass group plain"><div class="row"><div class="tx"><div class="t">Gemeindekanzlei</div><div class="s">info@loehningen.ch</div></div><a class="act" href="tel:+41526852440">052 685 24 40</a></div></div>`,
+ 1028:`<p>Die Resultate für Löhningen stehen in zwei PDF-Dokumenten:</p>
+  <div class="glass group plain">
+   <a class="row" href="https://www.loehningen.ch/images/20261129121746410.pdf" target="_blank" rel="noopener"><div class="ic">PDF</div><div class="tx"><div class="t">Eidgenössische und kantonale Volksabstimmungen</div></div>${chev}</a>
+   <a class="row" href="https://www.loehningen.ch/images/20261129122207442.pdf" target="_blank" rel="noopener"><div class="ic">PDF</div><div class="tx"><div class="t">Ersatzwahl Schulpräsidium</div></div>${chev}</a></div>`,
+ 1027:`<p class="by">Marcel Müller, Gemeindepräsident</p>
+  <p>Nach dem Ja an der Urne vom 16. August 2026 plant der Gemeinderat die neue Mehrzweckhalle mit den Kindergärten weiter. Eine Begleitgruppe soll die Bedürfnisse der künftigen Nutzerinnen und Nutzer von Anfang an einbringen.</p>
+  <h4>Wer macht mit</h4><ul><li>Vertretungen von Kindergarten, Schule und Vereinen, bestimmt mit den zuständigen Stellen</li><li>Engagierte Einwohnerinnen und Einwohner mit Grundverständnis für Bauthemen</li></ul>
+  <h4>Sitzungen</h4><ul><li>Mittwoch, 20. Januar 2027</li><li>Mittwoch, 17. Februar 2027</li></ul>
+  <h4>Anmeldung</h4><p>Mit Name, Adresse und kurzer Begründung bis 30. November 2026 (abgelaufen). Der Entscheid wird Anfang Dezember mitgeteilt.</p>`};
+document.getElementById('newsList').innerHTML=NEWS.map((n,i)=>`<button type="button" class="card glass news" data-news="${i}">
+ <div class="meta">${esc(n.d)}</div><h3>${esc(n.t)}</h3><p>${esc(n.s)}</p><span class="more">Weiterlesen ›</span></button>`).join('');
+
+const sheetWrap=document.createElement('div');sheetWrap.className='sheet-wrap';sheetWrap.hidden=true;
+sheetWrap.innerHTML=`<div class="scrim"></div><div class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+ <div class="sheet-head"><div class="grabber" aria-hidden="true"></div><button type="button" class="done">Fertig</button></div>
+ <div class="sheet-body"></div></div>`;
+document.body.appendChild(sheetWrap);
+const sheet=sheetWrap.querySelector('.sheet'),scrim=sheetWrap.querySelector('.scrim'),sBody=sheetWrap.querySelector('.sheet-body'),sHead=sheetWrap.querySelector('.sheet-head');
+let sheetH=0,lastFocus=null,sheetOpen=false;
+const sheetY=new Spring(0,{response:.35,damping:1,precision:.5},y=>{sheet.style.transform=`translateY(${y}px)`;scrim.style.opacity=Math.max(0,Math.min(1,1-y/(sheetH||1)));});
+function openSheet(i){const n=NEWS[i],id=(n.u.match(/news\/(\d+)/)||[])[1];lastFocus=document.activeElement;
+ sBody.innerHTML=`<div class="meta">${esc(n.d)}</div><h2 id="sheetTitle">${esc(n.t)}</h2>${NEWS_BODY[id]||`<p>${esc(n.s)}</p>`}
+  <a class="orig" href="${url(n.u)}" target="_blank" rel="noopener">Original-Meldung auf loehningen.ch ›</a>`;
+ sheetWrap.hidden=false;sBody.scrollTop=0;document.documentElement.classList.add('sheet-open');sheetOpen=true;
+ sheetH=sheet.offsetHeight;sheetY.set(sheetH);sheetY.to(0,{damping:1,onRest:null});haptic();sheet.focus({preventScroll:true});}
+function closeSheet(velocity=0){if(!sheetOpen)return;sheetOpen=false;
+ sheetY.to(sheetH,{velocity,damping:1,onRest:()=>{sheetWrap.hidden=true;document.documentElement.classList.remove('sheet-open');lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true});}});}
+document.getElementById('newsList').addEventListener('click',e=>{const c=e.target.closest('[data-news]');if(c)openSheet(+c.dataset.news);});
+scrim.addEventListener('click',()=>closeSheet());
+sheetWrap.querySelector('.done').addEventListener('click',()=>closeSheet());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOpen)closeSheet();});
+// Nach unten ziehen zum Schliessen: Griffleiste folgt 1:1, nach oben Gummiband, beim Loslassen Momentum
+let sd=null;const svt=new VTrack();
+sHead.addEventListener('pointerdown',e=>{if(e.target.closest('.done'))return;sHead.setPointerCapture(e.pointerId);sd={id:e.pointerId,y0:e.clientY,base:sheetY.value};svt.reset();svt.add(e.clientY);sheetY.stop();});
+sHead.addEventListener('pointermove',e=>{if(!sd||e.pointerId!==sd.id)return;svt.add(e.clientY);let y=sd.base+e.clientY-sd.y0;if(y<0)y=-rubber(-y,sheetH);sheetY.value=y;sheetY.vel=0;sheetY.onUpdate(y);});
+const sEnd=e=>{if(!sd||e.pointerId!==sd.id)return;sd=null;const v=svt.v,proj=sheetY.value+project(v);
+ if(proj>sheetH*.4)closeSheet(v);else sheetY.to(0,{velocity:v,damping:.85,onRest:null});};
+sHead.addEventListener('pointerup',sEnd);sHead.addEventListener('pointercancel',sEnd);
+addEventListener('resize',()=>{if(sheetOpen)sheetH=sheet.offsetHeight;});
 
 // Start
 layoutLens();paintLens();layoutBrand();LG.scan&&LG.scan();LG.attach(plate);
