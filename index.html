@@ -480,7 +480,7 @@ function makeList({data,key,label,match,render,listId,qId,toolsId,openDefault=[]
   if(state.size>=all.length)state.clear();else all.forEach(g=>state.add(g));draw();});
  inp.addEventListener('input',draw);draw();}
 
-makeList({data:CONTACTS,key:c=>c.g,label:c=>c.n,match:c=>c.n+' '+c.f+' '+c.g,listId:'contactList',qId:'qContacts',toolsId:'conTools',openDefault:['Notfall'],
+makeList({data:CONTACTS,key:c=>c.g,label:c=>c.n,match:c=>c.n+' '+c.f+' '+c.g,listId:'contactList',qId:'qContacts',toolsId:'conTools',
  render:(c,q)=>`<div class="row">${c.g==='Gemeinderat'?avatar(c):`<div class="ic">${esc(initials(c.n))}</div>`}
   <div class="tx"><div class="t">${hl(c.n,q)}</div><div class="s">${hl(c.f,q)}${c.p2?'<br>'+esc(c.p2):''}</div></div>
   ${c.p?`<a class="act" href="${tel(c.p)}">${esc(c.p)}</a>`:(c.g==='Gemeinderat'?`<a class="act" href="mailto:info@loehningen.ch">via Kanzlei</a>`:'')}</div>`});
