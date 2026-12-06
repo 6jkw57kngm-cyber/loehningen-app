@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Löhningen">
+<meta name="theme-color" content="#d2382c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Löhningen – App (Prototyp)</title>
+<script>
+(function(){var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(e){document.documentElement.dataset.theme=e.matches?'dark':'light';});})();
+</script>
+<style>
+:root{--r:14px;--r-lg:22px;--ease:cubic-bezier(.16,1,.3,1);
+  --brand:#d2382c;--green:#2e8b4f;--ink:#1f1f22;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+:root,html[data-theme=light]{color-scheme:light;
+  --tint-top:rgba(255,255,255,.34);--tint-bot:rgba(235,235,240,.22);
+  --rim-top:rgba(255,255,255,.75);--rim-hair:rgba(255,255,255,.18);--rim-bot:rgba(255,255,255,.08);
+  --border:rgba(30,33,45,.10);--shadow:0 10px 30px rgba(30,33,45,.10);
+  --menu:#f6f7f9;--bg:#eef0f3;--fg:#1d2029;--muted:#5c6170;--sep:rgba(30,33,45,.09);
+  --m1:rgba(210,56,44,.20);--m2:rgba(46,139,79,.22);--m3:rgba(46,139,79,.14);--m4:rgba(31,31,34,.10)}
+html[data-theme=dark]{color-scheme:dark;
+  --tint-top:rgba(255,255,255,.08);--tint-bot:rgba(179,179,179,.05);
+  --rim-top:rgba(255,255,255,.45);--rim-hair:rgba(255,255,255,.09);--rim-bot:rgba(255,255,255,.05);
+  --border:rgba(255,255,255,.08);--shadow:0 18px 40px rgba(0,0,0,.4);
+  --menu:#16161b;--bg:#0b0b0e;--fg:#eeeef2;--muted:#a0a3ae;--sep:rgba(255,255,255,.08);
+  --m1:rgba(210,56,44,.30);--m2:rgba(46,139,79,.30);--m3:rgba(46,139,79,.18);--m4:rgba(210,56,44,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;isolation:isolate}
+/* Ambient backdrop – required for glass */
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background:radial-gradient(28rem 24rem at 15% 10%,var(--m1),transparent 62%),
+    radial-gradient(26rem 24rem at 90% 30%,var(--m2),transparent 62%),
+    radial-gradient(30rem 26rem at 30% 75%,var(--m3),transparent 62%),
+    radial-gradient(26rem 22rem at 85% 95%,var(--m4),transparent 62%);
+  animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+
+.glass{position:relative;border:1px solid var(--border);border-radius:var(--r);
+  background:linear-gradient(180deg,var(--tint-top),var(--tint-bot));
+  box-shadow:var(--shadow),inset 0 1px 0 var(--rim-top),inset 0 0 0 1px var(--rim-hair),inset 0 -1px 0 var(--rim-bot);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+.chip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .7rem;border:1px solid var(--border);border-radius:999px;
+  background:linear-gradient(180deg,var(--tint-top),var(--tint-bot));box-shadow:inset 0 1px 0 var(--rim-top);
+  -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);
+  font-size:13px;font-weight:600;color:var(--fg);white-space:nowrap;cursor:pointer;font-family:inherit}
+.chip[aria-pressed=true]{background:var(--brand);color:#fff;border-color:transparent}
+
+.app{max-width:640px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 110px)}
+header.top{position:sticky;top:calc(env(safe-area-inset-top) + 8px);z-index:10;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r-lg);margin-bottom:16px}
+.crest{width:40px;height:48px;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.word{font-family:ui-rounded,"SF Pro Rounded",var(--font);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:19px!important}
+.tag{color:var(--green)!important;font-weight:600}
+html[data-theme=dark] .tag{color:#5cc27f!important}
+.top h1{font-size:20px;line-height:1.1;margin:0;letter-spacing:-.02em}
+.top p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.badge{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);
+  border:1px solid currentColor;border-radius:999px;padding:3px 8px}
+html[data-theme=dark] .badge{color:#ff7a6e}
+
+h2.large{font-size:32px;letter-spacing:-.03em;margin:6px 4px 12px}
+.search{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;margin-bottom:14px}
+.search input{flex:1;border:0;background:transparent;font:inherit;font-size:16px;color:var(--fg);outline:none}
+.search svg{opacity:.55}
+/* Aufklappbare Gruppen */
+details.group{margin-bottom:10px}
+details.group>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;user-select:none;-webkit-user-select:none}
+details.group>summary::-webkit-details-marker{display:none}
+details.group>summary .ic svg{width:21px;height:21px}
+details.group>summary .ic{width:38px;height:38px;border-radius:11px;font-size:15px;flex:none;display:grid;place-items:center;color:#fff;font-weight:700}
+details.group>summary .tx{flex:1;min-width:0}
+.kz>summary{list-style:none;cursor:pointer}.kz>summary::-webkit-details-marker{display:none}
+details.group>summary .t{font-size:16px;font-weight:650}
+details.group>summary .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.group>summary .chev{transition:transform .3s var(--ease)}
+details.group[open]>summary .chev{transform:rotate(90deg)}
+details.group[open]>summary{box-shadow:inset 0 -1px 0 var(--sep)}
+details.group[open]>.body{animation:fade .3s var(--ease)}
+.body .row .ic{width:30px;height:30px;font-size:9.5px;background:transparent!important;color:var(--muted);box-shadow:inset 0 0 0 1.2px var(--sep)}
+.av{width:52px;height:52px;border-radius:50%;flex:none;object-fit:cover;display:grid;place-items:center;font-weight:700;font-size:17px;color:#fff;background:linear-gradient(160deg,#e0574a,#b52a20);box-shadow:0 0 0 2px rgba(255,255,255,.7),0 4px 10px rgba(0,0,0,.12)}
+.tools{display:flex;justify-content:space-between;align-items:center;margin:0 6px 10px;font-size:13px;color:var(--muted)}
+.tools button{border:0;background:none;font:inherit;font-weight:600;color:var(--brand);cursor:pointer;padding:4px 0}
+html[data-theme=dark] .tools button{color:#ff7a6e}
+mark{background:rgba(210,56,44,.18);color:inherit;border-radius:3px;padding:0 1px}
+.kz>summary{padding:4px 16px 12px}
+.kz>summary .t{font-size:14px;font-weight:600;color:var(--brand)}
+
+.card{padding:16px 16px;margin-bottom:12px;display:block;color:inherit;text-decoration:none;
+  transition:transform .2s var(--ease)}
+.card:active{transform:scale(.985)}
+.card .meta{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.card h3{margin:6px 0 6px;font-size:17px;line-height:1.3;letter-spacing:-.01em}
+.card p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
+.more{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:var(--brand)}
+html[data-theme=dark] .more,html[data-theme=dark] .row a.act{color:#ff7a6e}
+
+.group{margin-bottom:18px;overflow:hidden}
+.group-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:18px 6px 8px}
+/* rows inside glass: no own surface, separated by hairlines */
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;color:inherit;text-decoration:none}
+.row+.row{box-shadow:inset 0 1px 0 var(--sep)}
+.row .ic{width:32px;height:32px;border-radius:9px;flex:none;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.row .tx{flex:1;min-width:0}
+.row .t{font-size:15px;font-weight:500;line-height:1.3}
+.row .s{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
+.row a.act{font-size:14px;font-weight:600;color:var(--brand);text-decoration:none;white-space:nowrap}
+.chev{opacity:.35;flex:none}
+.hours{padding:6px 16px 14px}
+.hours div{display:flex;justify-content:space-between;font-size:14px;padding:5px 0}
+.hours div.today{font-weight:700}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%}
+.btns{display:flex;gap:10px;padding:0 16px 16px}
+.btn{flex:1;text-align:center;padding:11px 0;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;color:#fff;background:var(--brand)}
+.btn.sec{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--border)}
+.empty{text-align:center;color:var(--muted);padding:30px 0;font-size:15px}
+.note{font-size:12px;color:var(--muted);text-align:center;margin:24px 8px;line-height:1.5}
+
+/* Tab bar */
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:20;
+  display:flex;gap:2px;padding:6px;border-radius:999px;width:min(92vw,420px);
+  background:color-mix(in srgb,var(--menu) 55%,transparent);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
+nav.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:999px;cursor:pointer;
+  transition:color .2s,background .3s var(--ease)}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-selected=true]{color:var(--brand);background:linear-gradient(180deg,var(--tint-top),var(--tint-bot));
+  box-shadow:inset 0 1px 0 var(--rim-top),inset 0 0 0 1px var(--rim-hair)}
+html[data-theme=dark] nav.tabs button[aria-selected=true]{color:#ff7a6e}
+section[hidden]{display:none}
+.fade{animation:fade .35s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top glass">
+    <svg class="crest" viewBox="0 0 100 120" role="img" aria-label="Wappen Löhningen">
+      <defs><clipPath id="sh"><path d="M4 4H96V70Q96 112 50 117Q4 112 4 70Z"/></clipPath></defs>
+      <g clip-path="url(#sh)">
+        <rect width="100" height="58" fill="#d2382c"/>
+        <rect y="58" width="100" height="62" fill="#333336"/>
+        <polygon points="80,0 104,0 -96,200 -120,200" fill="#45a866"/>
+        <polygon points="126,0 150,0 -50,200 -74,200" fill="#45a866"/>
+        <rect width="100" height="58" fill="#d2382c"/>
+        <g fill="#45a866" stroke="#1d5a34" stroke-width="1.4" stroke-linejoin="round">
+          <path d="M51 38 Q54 46 53 55" fill="none" stroke-width="3.2" stroke-linecap="round" stroke="#1d5a34"/>
+          <path d="M51 38 Q54 46 53 55" fill="none" stroke-width="1.6" stroke-linecap="round" stroke="#45a866"/>
+          <path d="M50 37 C40 33 37 22 43 18 C46 16 49 18 50 21 C51 18 54 16 57 18 C63 22 60 33 50 37Z"/>
+          <path d="M50 37 C44 45 32 47 29 41 C27 37 30 34 33 34 C30 32 30 28 33 26 C39 23 47 29 50 37Z"/>
+          <path d="M50 37 C56 45 68 47 71 41 C73 37 70 34 67 34 C70 32 70 28 67 26 C61 23 53 29 50 37Z"/>
+          <path d="M50 37V24M50 37L36 31M50 37L64 31" fill="none" stroke-width="1"/>
+        </g>
+      </g>
+      <path d="M4 4H96V70Q96 112 50 117Q4 112 4 70Z" fill="none" stroke="#9a9a9e" stroke-width="3"/>
+    </svg>
+    <div><h1 class="word">Löhningen</h1><p class="tag">Natürlich im Klettgau.</p></div>
+    <span class="badge">Prototyp</span>
+  </header>
+
+  <!-- NEWS -->
+  <section id="news" class="fade">
+    <h2 class="large">Aktuelles</h2>
+    <div id="newsList"></div>
+    <a class="card glass" href="https://www.loehningen.ch" target="_blank" rel="noopener">
+      <div class="meta">Alle Meldungen</div><h3>Zur Homepage der Gemeinde</h3>
+      <p>Weitere Meldungen und den News-Mail-Abo finden Sie auf loehningen.ch.</p></a>
+  </section>
+
+  <!-- KONTAKTE -->
+  <section id="kontakte" hidden>
+    <h2 class="large">Kontakte</h2>
+    <div class="group-title">Gemeindekanzlei</div>
+    <div class="glass group">
+      <div class="row"><div class="tx"><div class="t">Herrengasse 23, 8224 Löhningen</div><div class="s" id="openStatus"></div></div></div>
+      <details class="kz"><summary><span class="t" id="todayHours"></span></summary><div class="hours" id="hours"></div></details>
+      <div class="btns"><a class="btn" href="tel:+41526852440">Anrufen</a><a class="btn sec" href="mailto:info@loehningen.ch">E-Mail</a></div>
+    </div>
+    <div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qContacts" type="search" placeholder="Person, Amt oder Funktion suchen"></div>
+    <div class="tools" id="conTools"></div>
+    <div id="contactList"></div>
+  </section>
+
+  <!-- REGLEMENTE -->
+  <section id="reglemente" hidden>
+    <h2 class="large">Reglemente</h2>
+    <div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qReg" type="search" placeholder="Reglement suchen, z. B. Bauordnung"></div>
+    <div class="tools" id="regTools"></div>
+    <div id="regList"></div>
+  </section>
+
+  <!-- FORMULARE -->
+  <section id="formulare" hidden>
+    <h2 class="large">Formulare</h2>
+    <div class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qForm" type="search" placeholder="Formular suchen, z. B. Baugesuch"></div>
+    <div class="tools" id="formTools"></div>
+    <div id="formList"></div>
+  </section>
+
+  <p class="note">Inoffizieller Prototyp · Inhalte von loehningen.ch, Stand 6.12.2026.<br>Verbindlich sind die Angaben auf der Homepage der Gemeinde.</p>
+</div>
+
+<nav class="tabs glass" role="tablist">
+  <button role="tab" data-tab="news" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>Aktuelles</button>
+  <button role="tab" data-tab="kontakte" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Kontakte</button>
+  <button role="tab" data-tab="reglemente" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h8"/></svg>Reglemente</button>
+  <button role="tab" data-tab="formulare" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 17l2 2 4-4"/></svg>Formulare</button>
+</nav>
+
+<script>
+const B='https://www.loehningen.ch';
+const NEWS=[
+ {d:'1. Dezember 2026',t:'Aus den Verhandlungen des Gemeinderates, Sitzung vom 24. November 2026',s:'Baugesuche, Vermessung für das Projekt Mehrzweckhalle/Kindergarten, ein Schaltfehler bei der Strassenbeleuchtung und die Suche nach einer neuen Stellvertretung der Weibelin.',u:'/home/news/1029-aus-den-verhandlungen-des-gemeinderates-sitzung-vom-24-november-2026'},
+ {d:'29. November 2026',t:'Abstimmungsresultate – 29.11.2026',s:'Resultate der eidgenössischen und kantonalen Abstimmungen sowie der Ersatzwahl für das Schulpräsidium (PDF).',u:'/home/news/1028-abstimmungsresultate-29-11-2026'},
+ {d:'17. November 2026',t:'Mehrzweckhalle / Kindergarten – Begleitgruppe',s:'Nach dem Ja zur neuen Mehrzweckhalle wird eine Begleitgruppe gebildet, welche die Planung aus Sicht der Nutzenden begleitet. Sitzungen im Januar und Februar 2027.',u:'/home/news/1027-mehrzweckhalle-kindergarten-begleitgruppe'}
+];
+const HOURS=[['Montag','10:00–11:30'],['Dienstag','10:00–11:30, 16:00–17:00'],['Mittwoch','nach Vereinbarung'],['Donnerstag','10:00–11:30, 16:00–19:00'],['Freitag','nach Vereinbarung'],['Samstag','geschlossen'],['Sonntag','geschlossen']];
+const SLOTS={1:[[600,690]],2:[[600,690],[960,1020]],4:[[600,690],[960,1140]]};
+const CONTACTS=[
+ {g:'Notfall',n:'Wasserversorgung – Rohrleitungsbruch',f:'Pikett (Notfall)',p:'079 672 26 33',p2:'052 624 13 00 (24 h)'},
+ {g:'Notfall',n:'Schaffhauser Polizei',f:'Polizeistation Klettgau, Beringen',p:'052 632 89 70',w:'www.shpol.ch'},
+ {g:'Notfall',n:'Feuerwehr Neuhausen Oberklettgau (NOK)',f:'Zelgstr. 10, Beringen',p:'052 685 01 18',w:'www.feuerwehr-nok.ch'},
+ {g:'Gemeinderat',n:'Marcel Müller',f:'Gemeindepräsident · Personal, Kommunikation, Sicherheit, Einbürgerungen'},
+ {g:'Gemeinderat',n:'Dominik Thomann',f:'Vizepräsident · Hochbaureferat, Bauverwaltung'},
+ {g:'Gemeinderat',n:'Ralph Gallmann',f:'Tiefbaureferat · Winterdienst, öffentlicher Verkehr, Friedhof'},
+ {g:'Gemeinderat',n:'Seref Gültabak',f:'Finanzreferat · Volkswirtschaft, Wehrdienste'},
+ {g:'Gemeinderat',n:'Andrina Trachsel',f:'Sozial- und Schulreferat · Jugend, Alter, Kultur, Asylwesen'},
+ {g:'Verwaltung',n:'Beatrice Jaquerod',f:'Gemeindeschreiberin',p:'052 685 24 40'},
+ {g:'Verwaltung',n:'Patrick Gloor',f:'Bauverwalter / Werkhof',p:'052 687 15 38',p2:'079 383 36 68'},
+ {g:'Verwaltung',n:'Anita Müller-Zeber',f:'Finanzverwalterin',p:'052 685 26 26'},
+ {g:'Verwaltung',n:'Nicole Martins',f:'Steuerverwaltung',p:'052 685 26 56'},
+ {g:'Gesundheit & Soziales',n:'Dr. Michael Woll',f:'Arzt · Zelgstrasse 8, Beringen',p:'052 685 14 14'},
+ {g:'Gesundheit & Soziales',n:'Dr. med. univ. Karin Ludescher',f:'Gynäkologie und Geburtshilfe · Sonnenblickweg 7',p:'052 682 18 78'},
+ {g:'Gesundheit & Soziales',n:'Früeling – Zentrum fürs Alter',f:'Heimleitung Daniel Gysin · Beringen',p:'052 685 16 51'},
+ {g:'Gesundheit & Soziales',n:'SPITEX Klettgau-Randen',f:'Vordergasse 21, Neunkirch',p:'052 633 44 88'},
+ {g:'Gesundheit & Soziales',n:'Mütter- und Väterberatung',f:'Katja Widmer · 2. Donnerstag im Monat, 14–17 Uhr, Haus zur Blume',p:'052 632 51 20'},
+ {g:'Gesundheit & Soziales',n:'Soziale Dienste Beringen',f:'Zelgstrasse 8, Beringen',p:'052 687 24 23'},
+ {g:'Kirche & Schule',n:'Pfarramt evang.-ref. Löhningen',f:'Lukas Huber · Kloster 3',p:'079 824 82 24'},
+ {g:'Kirche & Schule',n:'Kirchenstandspräsident',f:'Thomas Stamm',p:'052 682 12 56'},
+ {g:'Kirche & Schule',n:'Schulpräsident',f:'Marco Bächtold',p:'079 834 54 68'},
+ {g:'Ämter Region & Kanton',n:'Regionales Erbschaftsamt Klettgau',f:'Leitung Isabelle Bayard · Hallau',p:'052 687 08 69'},
+ {g:'Ämter Region & Kanton',n:'Betreibungsamt Schaffhausen',f:'Münsterplatz 31, Schaffhausen',p:'052 632 54 60'},
+ {g:'Ämter Region & Kanton',n:'Friedensrichteramt',f:'Vordergasse 54, Schaffhausen',p:'052 632 67 70'},
+ {g:'Ämter Region & Kanton',n:'Zivilstandsamt Schaffhausen',f:'Safrangasse 8, Schaffhausen',p:'052 632 55 38'},
+ {g:'Ämter Region & Kanton',n:'Zivilschutzorganisation Schaffhausen',f:'Christoph Kolb',p:'052 632 75 76'}
+];
+const REG=[
+ ['Verwaltung','Gemeindeverfassung','gültig ab 01.01.2021','/images/downloads/000.1_-_Gemeindeverfassung_-_gültig_01.01.2021_210329.pdf'],
+ ['Verwaltung','Anstellungs- und Besoldungsreglement','01.07.2023','/images/downloads/000.1_-_2023-07_Anstellungs-_und_Besoldungsreglement_221208.pdf'],
+ ['Verwaltung','Verordnung über die Kanzleigebühren','01.01.2022','/images/downloads/000.1_-_Kanzleigebühren_220101.pdf'],
+ ['Verwaltung','Geschäftsordnung für den Gemeinderat','12.04.2022','/images/018.3%20-%202023-07%20Geschäftsordnung%20GR_220407.pdf'],
+ ['Verwaltung','Betriebs- u. Benützungsordnung Gemeindearchiv','29.11.2011','/images/021.1%20-%202011-11%20Betriebs-%20und%20Benützungsordnung%20Gemeindearchiv.pdf'],
+ ['Verwaltung','Informationskonzept','15.06.2021','/images/downloads/040.1_Informationskonzept_210605.pdf'],
+ ['Sicherheit','Reglement über das Einwohnerregister','26.11.2024 / 11.02.2025','/images/100.1_-_2025-02_Einwohnerregister_inkl._Anhang.pdf'],
+ ['Sicherheit','Polizeiverordnung','09.12.2015','/images/downloads/Polizeiverordnung_Lhningen_2016.pdf'],
+ ['Finanzen','Spezialfinanzierung Feuerwehr NOK','2024','/images/253.1_-_2024-01_NOK_Reglement_Spezialfinanzierung_Feuerwehr.pdf'],
+ ['Finanzen','Reglement über den Sozialfonds','14.12.2021','/images/253.1%20-%202021-12%20Sozialfonds%20-%20Reglement.pdf'],
+ ['Volkswirtschaft','Pachtvertrag und Reglement Verpachtung Grundstücke','24.01.2012','/images/downloads/pachtreglement.pdf'],
+ ['Verkehr','Benützung von öffentlichem Grund','Rev. gültig ab 01.01.2024','/images/downloads/700.1%20-%202024-01%20Benützung%20von%20öffentlichem%20Grund.pdf'],
+ ['Bau & Umwelt','Bauordnung (BauO)','2023','/images/downloads/800.1_-_2023-01_Bauordnung.pdf'],
+ ['Bau & Umwelt','Baugebührenreglement','2022','/images/downloads/800.1_-_2022-12_Baugebühren_221210.pdf'],
+ ['Bau & Umwelt','Beitrags- und Gebührenverordnung','2023','/images/downloads/800.1_-_2023-01_Beitrags-_und_Gebührenreglement.pdf'],
+ ['Bau & Umwelt','Abwasserreglement','2023','/images/downloads/800.1_-_2023-01_Abwasserreglement.pdf'],
+ ['Bau & Umwelt','Abwasserreglement – Anhang Mengenangaben','2023','/images/downloads/800.1_-_2023-01_Abwasserreglement-Anhang.pdf'],
+ ['Bau & Umwelt','Wasserreglement','2023','/images/downloads/800.1_-_2023-01_Wasserreglement.pdf'],
+ ['Bau & Umwelt','Wasserreglement – Anhang Mengenangaben','2023','/images/downloads/800.1_-_2023-01_Wasserreglement-Anhang.pdf'],
+ ['Bau & Umwelt','Schutzzonenreglement Pumpwerk «Sand», Quellen «Räckholteren» u. «Gmeindhäuli»','2008','/images/800.1%20-%202008-10%20Schutzzonenreglement.pdf'],
+ ['Bau & Umwelt','Bestattungsreglement','01.01.2015','/images/downloads/Bestattungsreglement.pdf'],
+ ['Bau & Umwelt','Reglement zur Abfallentsorgung','13.12.1994','/images/800.1%20-%201994-12%20Reglement%20zur%20Abfallentsorgung.pdf'],
+ ['Bau & Umwelt','Verordnung zum Abfallreglement','13.12.1994','/images/downloads/abfallverordnung.pdf'],
+ ['Freizeit','Benützungsreglement Turnhalle und Gemeindesaal','2022','/images/000.1._-_Benützungsreglement_Saal_Turnhalle_2022-03.pdf'],
+ ['Freizeit','Benützungsreglement Kleeblattsaal und Zimmer Werken','','/images/downloads/Reglement%20Kleeblattsaal.pdf'],
+ ['Freizeit','Benützungsreglement Spielplatz Kindergarten','2020','/images/900.1%20-%202020-08%20Benützungsreglement%20Spielplatz%20Kindergarten.pdf']
+];
+const FORMS=[
+ ['Allgemein','Steuererklärung','Kanton Schaffhausen','https://sh.ch/CMS/Webseite/Kanton-Schaffhausen/Beh-rde/Verwaltung/Finanzdepartement/Steuerverwaltung/Formulare-2235884-DE.html'],
+ ['Allgemein','Saalbenützung Turnhalle und Gemeindesaal','PDF','/images/downloads/formulare/Benuetzungsgesuch_Turnhallensaal.pdf'],
+ ['Allgemein','Saalbenützung Kleeblattsaal und Zimmer Werken','PDF','/images/026.3_-_2024-02_Benützungsgesuch_Kleeblattsaal.pdf'],
+ ['Allgemein','Gesuch Gelegenheitswirtschaft','PDF','/images/658.6_-_Gesuch_Gelegenheitswirtschaftspatent.pdf'],
+ ['Allgemein','Brennholzbestellung','Word','/images/downloads/formulare/Brennholzverkauf_Löhningen_-_Bestellformular_ab_September_2024.doc'],
+ ['Bauen','Baugesuch','PDF','/images/downloads/formulare/Baugesuch_Loehningen.pdf'],
+ ['Bauen','Merkblatt normales Bauverfahren','PDF','/images/Checkliste_Bauverfahren_Merkblatt_V15.pdf'],
+ ['Bauen','Merkblatt vereinfachtes Bauverfahren','PDF','/images/Checkliste_Vereinfachtes_Bauverfahren_Merkblatt_V15.pdf'],
+ ['Bauen','Denkmalpflege im Baubewilligungsverfahren','PDF','/images/downloads/formulare/Denkmalpflege_im_Baubewilligungsverfahren.PDF'],
+ ['Bauen','Wasseranschlussgesuch','PDF','/images/downloads/formulare/Wasseranschlussgesuch_Loehningen.pdf'],
+ ['Bauen','Kanalisationsanschlussgesuch','PDF','/images/downloads/formulare/Kanalisationsanschlussgesuch_Loehningen.pdf'],
+ ['Bauen','Aufgrabungsgesuch','PDF','/images/downloads/formulare/Aufgrabungsgesuch_Loehningen.pdf'],
+ ['Bauen','Übereinstimmungserklärung','Kanton Schaffhausen','https://sh.ch/CMS/frontend/index.jsp?contentid=1859911&language=DE&globalshared=true'],
+ ['Bauen','Online-Heizgesuch','Kanton Schaffhausen','https://eforms.sh.ch/formserver_FP/'],
+ ['Bauen','Solaranlage','Kanton Schaffhausen','https://sh.ch/CMS/Webseite/Kanton-Schaffhausen/Beh-rde/Services/Such-Portal-1212278-DE.html?search=Solaranlagen'],
+ ['Hunde & Tiere','Hundedatenbank AMICUS – Registrierung','Merkblatt','/images/611.2_-_2022-03_Merkblatt_Hunde_AMICUS.pdf'],
+ ['Hunde & Tiere','Hundehaltung im Kanton Schaffhausen','Merkblatt','/images/611.2_-_2022-03_Merkblatt_Hunde_Haltung.pdf'],
+ ['Hunde & Tiere','Hund mit Gefährdungspotential','Merkblatt','/images/611.2_-_2022-03_Merkblatt_Hunde_Bewilligungspflicht.pdf'],
+ ['Hunde & Tiere','Tiermeldeformular','PDF','/images/611.2_-_2020-05_Tiermeldeformular_Kt_SH.pdf'],
+ ['Erbschaft','Inventarfragebogen','PDF','/images/downloads/formulare/198.5_-_2022_Inventarfragebogen_01.01.2022.pdf'],
+ ['Erbschaft','Wegleitung Inventarfragebogen','PDF','/images/downloads/formulare/198.5_-_2022_Wegleitung_Inventarfragebogen.pdf'],
+ ['Erbschaft','Beiblatt Angaben zu Erben','PDF','/images/downloads/formulare/Beiblatt_Angaben_zu_Erben.pdf'],
+ ['Erbschaft','Beiblatt Grundeigentum','PDF','/images/downloads/formulare/Beiblatt_Grundeigentum.pdf'],
+ ['Weiteres','Grundsatzpapier IGLK','PDF','/images/downloads/formulare/IGLKAnmeldungmitGrundsatz.pdf'],
+ ['Weiteres','Flyer Feuerbrand','PDF','/images/downloads/feuerbrand_11.pdf']
+];
+const R='#d2382c',G='#2e8b4f',K='#2b2b2f';
+const COLORS={'Notfall':R,'Gemeinderat':R,'Verwaltung':K,'Gesundheit & Soziales':G,'Kirche & Schule':K,'Ämter Region & Kanton':K,
+ 'Verwaltung ':K,'Sicherheit':R,'Finanzen':K,'Volkswirtschaft':G,'Verkehr':K,'Bau & Umwelt':G,'Freizeit':R,
+ 'Allgemein':R,'Bauen':G,'Hunde & Tiere':K,'Erbschaft':K,'Weiteres':G};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const url=u=>u.startsWith('http')?u:B+u;
+const tel=p=>'tel:+41'+p.replace(/\D/g,'').replace(/^0/,'');
+const chev='<svg class="chev" width="8" height="14" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const initials=n=>n.replace(/^Dr\.( med\. univ\.)? /,'').split(/[\s–-]+/).filter(w=>/^[A-ZÄÖÜ]/.test(w)).slice(0,2).map(w=>w[0]).join('');
+
+// News
+document.getElementById('newsList').innerHTML=NEWS.map(n=>`<a class="card glass" href="${url(n.u)}" target="_blank" rel="noopener">
+ <div class="meta">${esc(n.d)}</div><h3>${esc(n.t)}</h3><p>${esc(n.s)}</p><span class="more">Weiterlesen ›</span></a>`).join('');
+
+// Opening hours
+(function(){const now=new Date(),wd=now.getDay(),idx=(wd+6)%7,min=now.getHours()*60+now.getMinutes();
+ document.getElementById('hours').innerHTML=HOURS.map((h,i)=>`<div class="${i===idx?'today':''}"><span>${h[0]}</span><span>${h[1]}</span></div>`).join('');
+ const sl=SLOTS[wd]||[],open=sl.some(([a,b])=>min>=a&&min<b),next=sl.find(([a])=>min<a);
+ const f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+ document.getElementById('todayHours').textContent='Heute: '+HOURS[idx][1]+' · alle Öffnungszeiten ›';
+ document.getElementById('openStatus').innerHTML=`<span class="status"><span class="dot" style="background:${open?'#2e9d57':'#c62828'}"></span>${open?'Jetzt geöffnet':'Jetzt geschlossen'+(next?' · öffnet heute um '+f(next[0]):'')}</span>`;})();
+
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const hl=(t,q)=>{t=esc(t);if(!q)return t;const n=norm(t);const i=n.indexOf(q);return i<0?t:t.slice(0,i)+'<mark>'+t.slice(i,i+q.length)+'</mark>'+t.slice(i+q.length);};
+
+// Gruppen-Icons (SF-Symbols-ähnlich, Linienstil)
+const P={
+ 'Notfall':'<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.1"/>',
+ 'Gemeinderat':'<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14 14.3c.8-.2 1.6-.3 2.5-.3 2.5 0 4.3 1.5 5 4.5"/>',
+ 'Verwaltung':'<path d="M4 21V8l8-5 8 5v13"/><path d="M2.5 21h19M9 21v-6h6v6M8.5 10.5h0M15.5 10.5h0"/>',
+ 'Gesundheit & Soziales':'<path d="M12 20.5s-8-4.6-8-10.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8 2.5c0 5.8-8 10.4-8 10.4z"/>',
+ 'Kirche & Schule':'<path d="M12 2.5v5M9.8 4.7h4.4M7 21v-9l5-4.5 5 4.5v9M4 21h16M10.5 21v-3.5a1.5 1.5 0 0 1 3 0V21"/>',
+ 'Ämter Region & Kanton':'<path d="M3 9.5 12 4l9 5.5H3zM5 9.5v8M9.7 9.5v8M14.3 9.5v8M19 9.5v8M3 20.5h18"/>',
+ 'Sicherheit':'<path d="M12 2.8 4.5 5.8v5.4c0 4.8 3.2 8.4 7.5 10 4.3-1.6 7.5-5.2 7.5-10V5.8z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/>',
+ 'Finanzen':'<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/>',
+ 'Volkswirtschaft':'<path d="M5 19c0-8 5.5-13.5 15-14-0.5 9.5-6 15-14 15"/><path d="M5 19c3-4 6-6.5 9.5-8.5"/>',
+ 'Verkehr':'<path d="M5 16.5V11l2-5h10l2 5v5.5"/><path d="M3.5 16.5h17v2.5h-17zM5 11h14"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>',
+ 'Bau & Umwelt':'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5h4v5"/>',
+ 'Freizeit':'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c2.6 2.3 4 5.2 4 8.5s-1.4 6.2-4 8.5M12 3.5c-2.6 2.3-4 5.2-4 8.5s1.4 6.2 4 8.5M3.5 12h17"/>',
+ 'Allgemein':'<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9 12.5h7M9 16.5h7"/>',
+ 'Bauen':'<path d="M4 21V5h11l3 3M4 9h14M8 9v12M15 9l-4 4.5M15 13.5v3"/><path d="M2.5 21h19"/><rect x="13" y="16.5" width="4" height="3"/>',
+ 'Hunde & Tiere':'<circle cx="6" cy="10" r="1.8"/><circle cx="9.5" cy="5.8" r="1.8"/><circle cx="14.5" cy="5.8" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 11.5c-3 0-5.5 4-5.5 6.2 0 1.8 1.6 2.3 3 2l2.5-.6 2.5.6c1.4.3 3-.2 3-2 0-2.2-2.5-6.2-5.5-6.2z"/>',
+ 'Erbschaft':'<path d="M7 3h11v15a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-2h11v2a3 3 0 0 0 3 3"/><path d="M7 3a3 3 0 0 0-3 3v1h3M10 8h5M10 12h5"/>',
+ 'Weiteres':'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>'
+};
+const icon=g=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[g]||P.Weiteres}</svg>`;
+
+// Fotos Gemeinderat: Bilddatei (oder data:-URL) pro Name hier eintragen, z. B. 'Marcel Müller':'fotos/mueller.jpg'
+const FOTOS={};
+const avatar=c=>FOTOS[c.n]?`<img class="av" src="${FOTOS[c.n]}" alt="${esc(c.n)}">`:`<div class="av">${esc(initials(c.n))}</div>`;
+
+// Aufklappbare Gruppe: Titel, Anzahl, Vorschau; bei Suche automatisch offen
+function grouped(items,key,render,state,label,q){const groups=[...new Set(items.map(key))];
+ if(!groups.length)return '<div class="empty">Keine Treffer</div>';
+ return groups.map(g=>{const its=items.filter(i=>key(i)===g);const open=q||state.has(g);
+  return `<details class="glass group" data-g="${esc(g)}" ${open?'open':''}><summary>
+   <div class="ic" style="background:${COLORS[g]}">${icon(g)}</div>
+   <div class="tx"><div class="t">${esc(g)}</div></div>${chev}</summary>
+   <div class="body">${its.map(i=>render(i,q)).join('')}</div></details>`;}).join('');}
+
+// Liste mit Suche, Auf-/Zuklappen und gemerktem Zustand
+function makeList({data,key,label,match,render,listId,qId,toolsId,openDefault=[]}){
+ const state=new Set(openDefault),list=document.getElementById(listId),tools=document.getElementById(toolsId),inp=document.getElementById(qId);
+ const draw=()=>{const q=norm(inp.value.trim());const items=data.filter(d=>!q||norm(match(d)).includes(q));
+  const ng=new Set(items.map(key)).size;
+  tools.innerHTML=q?`<span>${items.length} Treffer</span><span></span>`:`<span>${data.length} Einträge in ${ng} Gruppen</span><button type="button">${state.size>=ng?'Alle zuklappen':'Alle aufklappen'}</button>`;
+  list.innerHTML=grouped(items,key,render,state,label,q);};
+ list.addEventListener('toggle',e=>{if(inp.value.trim())return;const g=e.target.dataset.g;if(g==null)return;
+  e.target.open?state.add(g):state.delete(g);const b=tools.querySelector('button');
+  if(b)b.textContent=state.size>=new Set(data.map(key)).size?'Alle zuklappen':'Alle aufklappen';},true);
+ tools.addEventListener('click',e=>{if(!e.target.closest('button'))return;const all=[...new Set(data.map(key))];
+  if(state.size>=all.length)state.clear();else all.forEach(g=>state.add(g));draw();});
+ inp.addEventListener('input',draw);draw();}
+
+makeList({data:CONTACTS,key:c=>c.g,label:c=>c.n,match:c=>c.n+' '+c.f+' '+c.g,listId:'contactList',qId:'qContacts',toolsId:'conTools',openDefault:['Notfall'],
+ render:(c,q)=>`<div class="row">${c.g==='Gemeinderat'?avatar(c):`<div class="ic">${esc(initials(c.n))}</div>`}
+  <div class="tx"><div class="t">${hl(c.n,q)}</div><div class="s">${hl(c.f,q)}${c.p2?'<br>'+esc(c.p2):''}</div></div>
+  ${c.p?`<a class="act" href="${tel(c.p)}">${esc(c.p)}</a>`:(c.g==='Gemeinderat'?`<a class="act" href="mailto:info@loehningen.ch">via Kanzlei</a>`:'')}</div>`});
+
+const docRow=(d,q)=>{const ext=d[3].startsWith('http');
+ return `<a class="row" href="${url(d[3])}" target="_blank" rel="noopener"><div class="ic">${ext?'WEB':(/\.doc$/i.test(d[3])?'DOC':'PDF')}</div>
+ <div class="tx"><div class="t">${hl(d[1],q)}</div>${d[2]?`<div class="s">${esc(d[2])}</div>`:''}</div>${chev}</a>`;};
+makeList({data:REG,key:d=>d[0],label:d=>d[1],match:d=>d[1]+' '+d[0],render:docRow,listId:'regList',qId:'qReg',toolsId:'regTools'});
+makeList({data:FORMS,key:d=>d[0],label:d=>d[1],match:d=>d[1]+' '+d[0],render:docRow,listId:'formList',qId:'qForm',toolsId:'formTools'});
+
+// Tabs
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('section').forEach(s=>{const on=s.id===b.dataset.tab;s.hidden=!on;if(on){s.classList.remove('fade');void s.offsetWidth;s.classList.add('fade');}});
+ window.scrollTo({top:0,behavior:'smooth'});}));
+</script>
+</body>
+</html>
