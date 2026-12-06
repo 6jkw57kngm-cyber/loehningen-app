@@ -177,6 +177,15 @@ button.row:active{background-color:rgba(127,127,127,.12)}
 #mehr.pushed #moreRoot{position:absolute;top:0;left:0;right:0;pointer-events:none}
 #moreDetail,#moreRoot{will-change:transform}
 #moreDetail{touch-action:pan-y}
+.fulltext p,.fulltext li{font-size:.94rem;line-height:1.55;margin:0 0 10px;color:var(--fg)}
+.fulltext h4{font-size:.94rem;margin:16px 0 6px}.fulltext h4:first-child{margin-top:0}
+.fulltext ul{padding-left:1.1em;margin:0 0 10px}
+.fulltext a{color:var(--green);font-weight:600;text-decoration:none}
+.fulltext table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:.88rem}
+.fulltext td,.fulltext th{padding:7px 4px;border-bottom:1px solid var(--sep);text-align:left;vertical-align:top}
+.fulltext td:empty,.fulltext td:has(> br:only-child){display:none}
+.fulltext td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.fulltext tr:last-child td{border-bottom:0}
 .group.plain .row .ic:not([style]){width:30px;height:30px;font-size:.56rem;background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.2px var(--sep)}
 /* Logo als Kopf: gross beim Start, rutscht beim Scrollen 1:1 nach oben links in eine Glas-Kapsel */
 .brand{position:fixed;left:0;right:0;top:env(safe-area-inset-top);height:0;z-index:12;pointer-events:none}
@@ -915,6 +924,20 @@ const upcoming=()=>{const ev=EVENTS.filter(e=>pd(e.d2||e.d)>=TODAY).map(e=>({d:e
  ABFALL.forEach(a=>a.d.filter(d=>pd(d)>=TODAY).forEach(d=>ev.push({d,t:a.t,s:a.s})));return ev.sort((a,b)=>pd(a.d)-pd(b.d));};
 const dateTile=d=>{const x=pd(d);return `<div class="dt"><b>${x.getDate()}</b><span>${x.toLocaleDateString('de-CH',{month:'short'})}</span></div>`;};
 
+// ---------- Ganzer Text der Portrait-Seiten (2x täglich per GitHub Actions in data/pages.json) ----------
+const PAGES_JSON=['https://raw.githubusercontent.com/6jkw57kngm-cyber/loehningen-app/main/data/pages.json','data/pages.json'];
+let pagesData=null;try{pagesData=JSON.parse(localStorage.getItem('pagesCache')||'null');}catch(e){}
+const pagesReady=(async()=>{const slot=Math.floor(Date.now()/3600000);
+ for(const src of PAGES_JSON){try{const r=await fetch(src+'?t='+slot);if(!r.ok)continue;const j=await r.json();
+  if(j&&j.pages){pagesData=j.pages;try{localStorage.setItem('pagesCache',JSON.stringify(pagesData));}catch(e){}return pagesData;}}catch(e){}}
+ return pagesData;})();
+const fullText=k=>`${section('Ganzer Text')}<div class="glass card static fulltext" data-full="${k}"></div>`;
+function fillFull(root){root.querySelectorAll('[data-full]').forEach(el=>{const k=el.dataset.full;
+ const put=()=>{const h=pagesData&&pagesData[k]&&pagesData[k].html;
+  el.innerHTML=h?h:'<p class="warn">Der ganze Text ist gerade nicht verfügbar. Bitte später nochmals versuchen.</p>';};
+ if(pagesData&&pagesData[k]&&pagesData[k].html)put();
+ else{el.innerHTML='<div class="loading" role="status"><span class="spin"></span>Text wird geladen …</div>';pagesReady.then(put);}});}
+
 // ---------- Detailseiten ----------
 const PAGES={
  abfall:{t:'Abfallentsorgung',i:'abfall',g:'Online-Schalter',render:()=>{
@@ -963,7 +986,7 @@ const PAGES={
   return `${section('Bevölkerung · 31.12.2025')}<div class="tiles">${T('1661','Einwohnerinnen und Einwohner')}${T('1396','Schweizerinnen und Schweizer')}${T('219','Ortsbürgerinnen und Ortsbürger')}${T('480 m','über Meer')}</div>
   ${section('Fläche')}<div class="tiles">${T('682.7 ha','Gemeindegebiet')}${T('373.2 ha','Landwirtschaft')}${T('256.1 ha','Wald')}${T('11.4 ha','Reben')}</div>
   ${section('Verkehr und Verwaltung')}<div class="tiles">${T('8 km','nach Schaffhausen')}${T('50','Busse pro Tag und Richtung')}${T('93 %','Steuerfuss 2026')}${T('5','Mitglieder Gemeinderat')}</div>
-  <p class="hint">Quelle: loehningen.ch, Portrait</p>`;}},
+  ${fullText('zahlen')}`;}},
  geschichte:{t:'Geschichte',i:'geschichte',g:'Portrait',render:()=>`<div class="glass group plain timeline">${[
    ['779','Erste urkundliche Erwähnung, als erster Ort im heutigen Kanton: Eine Frau schenkt dem Kloster St. Gallen Land.'],
    ['1112–1400','Die Adelsfamilie von Löhningen ist belegt und lebt zeitweise in Schaffhausen.'],
@@ -972,16 +995,16 @@ const PAGES={
    ['1654','Älteste erhaltene Gemeindeordnung.'],
    ['1798–1831','Aus dem Untervogt wird ein Präsident, ab 1831 gibt es einen Gemeinderat.'],
    ['2029','1250 Jahre Löhningen.']].map(([y,t])=>`<div class="row"><div class="yr">${y}</div><div class="tx"><div class="s">${t}</div></div></div>`).join('')}</div>
-   ${glassList([linkRow('Ganze Geschichte auf loehningen.ch','',url('/portrait/geschichte'))])}`},
+   ${fullText('geschichte')}`},
  weinbau:{t:'Weinbau',i:'wein',g:'Portrait',render:()=>`<div class="glass card static"><p>Der Rebbau macht Löhningen über die Region hinaus bekannt, besonders mit dem Schaffhauser Riesling-Sylvaner. Gepflegt werden die 11.4 ha Reben nach den Grundsätzen der integrierten Produktion. In der Trotte gibt es regelmässig Ausstellungen mit Degustation.</p></div>
   ${glassList([`<div class="row"><div class="tx"><div class="t">Weinbaugenossenschaft Löhningen</div><div class="s">Hauptstrasse 16 · <a href="https://www.trotte.ch" target="_blank" rel="noopener">trotte.ch</a></div></div>${telA('052 685 36 46')}</div>`,
-   `<div class="row"><div class="tx"><div class="t">W&amp;W Weinbau</div><div class="s">Rössligasse 46 · <a href="https://www.weinbau-ww.ch" target="_blank" rel="noopener">weinbau-ww.ch</a></div></div>${telA('079 351 29 48')}</div>`])}`},
+   `<div class="row"><div class="tx"><div class="t">W&amp;W Weinbau</div><div class="s">Rössligasse 46 · <a href="https://www.weinbau-ww.ch" target="_blank" rel="noopener">weinbau-ww.ch</a></div></div>${telA('079 351 29 48')}</div>`])}${fullText('weinbau')}`},
  rundgang:{t:'Rundgang',i:'rundgang',g:'Portrait',render:()=>glassList([
    ['Spitaltrotte','Sehenswertes Gebäude von 1604 mit einer noch funktionierenden Baumpresse von 1713.'],
    ['Dorfkirche','Am südlichen Dorfrand, gemeinsam genutzt von Löhningen und Guntmadingen.'],
    ['Dorfzentrum','Volg mit Postagentur und Bankautomat.'],
    ['Randen','Naherholungsgebiet direkt am nördlichen Dorfrand.']].map(([t,s])=>`<div class="row"><div class="tx"><div class="t">${t}</div><div class="s">${s}</div></div></div>`))
-   +glassList([linkRow('Rundgang auf loehningen.ch','',url('/portrait/rundgang'))])},
+   +fullText('rundgang')},
  impressum:{t:'Impressum',i:'info',g:'Info',render:()=>`<div class="glass card static"><p><b>Gemeinde Löhningen</b>, vertreten durch die Gemeindekanzlei, Herrengasse 23, 8224 Löhningen.</p>
   <p class="s2">Diese App ist ein inoffizieller Prototyp. Inhalte von loehningen.ch, Stand 6.12.2026. Verbindlich sind die Angaben auf der Homepage der Gemeinde.</p></div>
   ${glassList([linkRow('Impressum loehningen.ch','',url('/impressum')),linkRow('Datenschutz loehningen.ch','',url('/datenschutz'))])}`}};
@@ -1006,7 +1029,7 @@ const navX=new Spring(0,{response:.4,damping:1,precision:.5},x=>{const w=moreSec
  detail.style.transform=`translateX(${x}px)`;root.style.transform=`translateX(${-(1-x/w)*w*.25}px)`;root.style.opacity=Math.max(0,x/w);});
 function openPage(k,push=true){const p=PAGES[k];if(!p)return;curPage=k;rootScroll=scrollY;
  detail.innerHTML=`<button class="back" type="button">${chevL}Mehr</button><h2 class="large">${esc(p.t)}</h2>${p.render()}`;
- p.after&&p.after();detail.hidden=false;moreSec.classList.add('pushed');
+ p.after&&p.after();fillFull(detail);detail.hidden=false;moreSec.classList.add('pushed');
  if(push)history.pushState({page:k},'');
  window.scrollTo(0,0);updateHeader();
  const w=moreSec.offsetWidth;navX.set(w);navX.to(0,{onRest:()=>{root.style.visibility='hidden';}});haptic();}
