@@ -177,6 +177,8 @@ button.row:active{background-color:rgba(127,127,127,.12)}
 #mehr.pushed #moreRoot{position:absolute;top:0;left:0;right:0;pointer-events:none}
 #moreDetail,#moreRoot{will-change:transform}
 #moreDetail{touch-action:pan-y}
+.fullgroup{margin-top:14px}
+.fulltext{padding:14px 16px 6px}
 .fulltext p,.fulltext li{font-size:.94rem;line-height:1.55;margin:0 0 10px;color:var(--fg)}
 .fulltext h4{font-size:.94rem;margin:16px 0 6px}.fulltext h4:first-child{margin-top:0}
 .fulltext ul{padding-left:1.1em;margin:0 0 10px}
@@ -931,7 +933,7 @@ const pagesReady=(async()=>{const slot=Math.floor(Date.now()/3600000);
  for(const src of PAGES_JSON){try{const r=await fetch(src+'?t='+slot);if(!r.ok)continue;const j=await r.json();
   if(j&&j.pages){pagesData=j.pages;try{localStorage.setItem('pagesCache',JSON.stringify(pagesData));}catch(e){}return pagesData;}}catch(e){}}
  return pagesData;})();
-const fullText=k=>`${section('Ganzer Text')}<div class="glass card static fulltext" data-full="${k}"></div>`;
+const fullText=k=>`<details class="glass group fullgroup" style="--p:0"><summary><div class="ic" style="background:${G}">${icon('Allgemein')}</div><div class="tx"><div class="t">Ganzer Text</div></div>${chev}</summary><div class="body acc"><div class="fulltext" data-full="${k}"></div></div></details>`;
 function fillFull(root){root.querySelectorAll('[data-full]').forEach(el=>{const k=el.dataset.full;
  const put=()=>{const h=pagesData&&pagesData[k]&&pagesData[k].html;
   el.innerHTML=h?h:'<p class="warn">Der ganze Text ist gerade nicht verfügbar. Bitte später nochmals versuchen.</p>';};
