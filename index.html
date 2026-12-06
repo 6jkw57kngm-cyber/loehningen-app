@@ -167,8 +167,12 @@ button.row:active{background-color:rgba(127,127,127,.12)}
 .timeline .yr{width:112px;flex:none;font-weight:700;color:var(--green);font-size:.8rem;align-self:flex-start;padding-top:1px}
 .timeline .row{align-items:flex-start}
 .timeline .s{font-size:.88rem!important;color:var(--fg)!important;margin-top:0!important}
-.back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;font:inherit;font-size:1rem;font-weight:500;color:var(--green);padding:6px 2px;margin:-4px 0 0;cursor:pointer}
-.back:active{opacity:.5}
+.back{position:sticky;top:calc(env(safe-area-inset-top) + 84px);z-index:6;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.94rem;font-weight:600;color:var(--green);
+  padding:8px 14px 8px 11px;margin:0 0 4px;cursor:pointer;border-radius:999px;border:1px solid var(--border);
+  background:color-mix(in srgb,var(--menu) 72%,transparent);box-shadow:inset 0 1px 0 var(--rim-top),0 4px 14px rgba(0,0,0,.08);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);transition:transform .25s cubic-bezier(.2,.9,.3,1)}
+.back:active{transform:scale(.95);transition-duration:.1s}
+
 #mehr{position:relative;overflow-x:clip}
 #mehr.pushed #moreRoot{position:absolute;top:0;left:0;right:0;pointer-events:none}
 #moreDetail,#moreRoot{will-change:transform}
@@ -592,7 +596,10 @@ function show(i,dir){
 function select(i,{velocity=0,momentum=false}={}){
  lensX.to(slot(i),{velocity,damping:momentum?.8:1,response:momentum?.3:.35});
  lensS.to(1);
- if(i===active)return;
+ if(i===active){ // iOS-Verhalten: aktiven Tab erneut antippen = zurück zur Übersicht bzw. nach oben
+  if(sections[i].id==='mehr'&&typeof curPage!=='undefined'&&curPage){history.state&&history.state.page?history.back():closePage();}
+  else window.scrollTo({top:0,behavior:reduceMotion.matches?'auto':'smooth'});
+  return;}
  const dir=Math.sign(i-active);active=i;
  tabs.forEach((t,j)=>t.setAttribute('aria-selected',j===i));
  show(i,dir);haptic();
