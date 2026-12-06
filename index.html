@@ -258,6 +258,18 @@ html.lg-refract .sheet{background:color-mix(in srgb,var(--menu) 90%,transparent)
 .sheet-body .group{margin-top:16px}
 .orig{display:block;margin-top:22px;font-size:.88rem;font-weight:600;color:var(--green);text-decoration:none}
 @media (prefers-reduced-transparency:reduce){.sheet{background:var(--menu)!important}}
+.loading{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);margin:4px 0 16px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--sep);border-top-color:var(--green);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.skel{height:14px;border-radius:7px;margin:10px 0;background:linear-gradient(90deg,var(--sep),rgba(127,127,127,.22),var(--sep));background-size:200% 100%;animation:shimmer 1.2s ease-in-out infinite}
+.skel.short{width:60%}
+@keyframes shimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
+.art a{color:var(--green);font-weight:600;text-decoration:none;word-break:break-word}
+.art table{border-collapse:collapse;font-size:.85rem;margin:8px 0;display:block;overflow-x:auto}
+.art td,.art th{border-bottom:1px solid var(--sep);padding:6px 8px;text-align:left}
+.warn{font-size:.85rem;color:var(--muted);background:rgba(127,127,127,.1);border-radius:12px;padding:10px 12px}
+.src{font-size:.72rem;color:var(--muted);margin-top:16px!important}
 </style>
 </head>
 <body ontouchstart="">
@@ -1026,8 +1038,7 @@ const NEWS_BODY={
   <h4>Wer macht mit</h4><ul><li>Vertretungen von Kindergarten, Schule und Vereinen, bestimmt mit den zuständigen Stellen</li><li>Engagierte Einwohnerinnen und Einwohner mit Grundverständnis für Bauthemen</li></ul>
   <h4>Sitzungen</h4><ul><li>Mittwoch, 20. Januar 2027</li><li>Mittwoch, 17. Februar 2027</li></ul>
   <h4>Anmeldung</h4><p>Mit Name, Adresse und kurzer Begründung bis 30. November 2026 (abgelaufen). Der Entscheid wird Anfang Dezember mitgeteilt.</p>`};
-document.getElementById('newsList').innerHTML=NEWS.map((n,i)=>`<button type="button" class="card glass news" data-news="${i}">
- <div class="meta">${esc(n.d)}</div><h3>${esc(n.t)}</h3><p>${esc(n.s)}</p><span class="more">Weiterlesen ›</span></button>`).join('');
+
 
 const sheetWrap=document.createElement('div');sheetWrap.className='sheet-wrap';sheetWrap.hidden=true;
 sheetWrap.innerHTML=`<div class="scrim"></div><div class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
@@ -1037,9 +1048,11 @@ document.body.appendChild(sheetWrap);
 const sheet=sheetWrap.querySelector('.sheet'),scrim=sheetWrap.querySelector('.scrim'),sBody=sheetWrap.querySelector('.sheet-body'),sHead=sheetWrap.querySelector('.sheet-head');
 let sheetH=0,lastFocus=null,sheetOpen=false;
 const sheetY=new Spring(0,{response:.35,damping:1,precision:.5},y=>{sheet.style.transform=`translateY(${y}px)`;scrim.style.opacity=Math.max(0,Math.min(1,1-y/(sheetH||1)));});
-function openSheet(i){const n=NEWS[i],id=(n.u.match(/news\/(\d+)/)||[])[1];lastFocus=document.activeElement;
- sBody.innerHTML=`<div class="meta">${esc(n.d)}</div><h2 id="sheetTitle">${esc(n.t)}</h2>${NEWS_BODY[id]||`<p>${esc(n.s)}</p>`}
+let sheetToken=0;
+function openSheet(i){const n=NEWS[i];lastFocus=document.activeElement;
+ sBody.innerHTML=`<div class="meta">${esc(n.d)}</div><h2 id="sheetTitle">${esc(n.t)}</h2><div class="art"></div>
   <a class="orig" href="${url(n.u)}" target="_blank" rel="noopener">Original-Meldung auf loehningen.ch ›</a>`;
+ loadArticle(n,sBody.querySelector('.art'),++sheetToken);
  sheetWrap.hidden=false;sBody.scrollTop=0;document.documentElement.classList.add('sheet-open');sheetOpen=true;
  sheetH=sheet.offsetHeight;sheetY.set(sheetH);sheetY.to(0,{damping:1,onRest:null});haptic();sheet.focus({preventScroll:true});}
 function closeSheet(velocity=0){if(!sheetOpen)return;sheetOpen=false;
@@ -1056,6 +1069,73 @@ const sEnd=e=>{if(!sd||e.pointerId!==sd.id)return;sd=null;const v=svt.v,proj=she
  if(proj>sheetH*.4)closeSheet(v);else sheetY.to(0,{velocity:v,damping:.85,onRest:null});};
 sHead.addEventListener('pointerup',sEnd);sHead.addEventListener('pointercancel',sEnd);
 addEventListener('resize',()=>{if(sheetOpen)sheetH=sheet.offsetHeight;});
+// ================= Live-Inhalte: Meldung beim Öffnen von loehningen.ch lesen =================
+// Der Browser darf fremde Seiten nur lesen, wenn sie es erlauben (CORS). Darum: zuerst direkt,
+// sonst über einen CORS-Proxy. Für den Echtbetrieb einen eigenen Proxy (z. B. Cloudflare Worker) eintragen.
+const LIVE_PROXIES=[
+ u=>u,
+ u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
+ u=>'https://corsproxy.io/?url='+encodeURIComponent(u)];
+const liveCache=new Map();
+async function fetchLive(u,minLen=200){
+ if(liveCache.has(u))return liveCache.get(u);
+ for(const via of LIVE_PROXIES){
+  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),7000);
+   const r=await fetch(via(u),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
+   if(!r.ok)continue;const t=await r.text();if(t.length<minLen)continue;liveCache.set(u,t);return t;}catch(e){}}
+ throw new Error('nicht erreichbar');}
+// Nur einfache, sichere Elemente übernehmen; Links absolut machen
+const KEEP=new Set(['P','H2','H3','H4','H5','UL','OL','LI','STRONG','B','EM','I','A','BR','TABLE','THEAD','TBODY','TR','TD','TH','BLOCKQUOTE']);
+function cleanNode(node,base,out){
+ node.childNodes.forEach(ch=>{
+  if(ch.nodeType===3){out.appendChild(document.createTextNode(ch.textContent));return;}
+  if(ch.nodeType!==1)return;
+  const tag=ch.tagName;
+  if(/^(SCRIPT|STYLE|IFRAME|NOSCRIPT|FORM|BUTTON|INPUT|SVG)$/.test(tag))return;
+  if(ch.matches('joomla-hidden-mail,[id^="cloak"]')){out.appendChild(document.createTextNode('(E-Mail auf loehningen.ch)'));return;}
+  if(KEEP.has(tag)){
+   const el=document.createElement(/^H[2-5]$/.test(tag)?'h4':tag.toLowerCase());
+   if(tag==='A'){const h=ch.getAttribute('href')||'';let abs='';try{abs=new URL(h,base).href;}catch(e){}
+    if(/^(https?:|mailto:|tel:)/.test(abs)){el.href=abs;if(/^https?:/.test(abs)){el.target='_blank';el.rel='noopener';}}}
+   cleanNode(ch,base,el);out.appendChild(el);}
+  else cleanNode(ch,base,out);});
+ return out;}
+function extractArticle(html,base){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const bodyEl=doc.querySelector('[itemprop="articleBody"]')||doc.querySelector('.item-page .article-body')||doc.querySelector('.item-page')||doc.querySelector('article');
+ if(!bodyEl)return null;
+ bodyEl.querySelectorAll('.page-header,.article-info,dl.article-info,.pager,.icons,.tags,ul.pagenav').forEach(x=>x.remove());
+ const frag=cleanNode(bodyEl,base,document.createElement('div'));
+ frag.querySelectorAll('p,li,h4').forEach(x=>{if(!x.textContent.trim()&&!x.querySelector('a'))x.remove();});
+ return frag.textContent.trim().length>20?frag:null;}
+
+// Meldungsliste live aus dem RSS-Feed der Gemeinde (Joomla), sonst eingebaute Liste
+function renderNews(){document.getElementById('newsList').innerHTML=NEWS.map((n,i)=>`<button type="button" class="card glass news" data-news="${i}">
+ <div class="meta">${esc(n.d)}</div><h3>${esc(n.t)}</h3>${n.s?`<p>${esc(n.s)}</p>`:''}<span class="more">Weiterlesen ›</span></button>`).join('');}
+renderNews();
+(async()=>{try{
+ const xml=await fetchLive(B+'/home/news?format=feed&type=rss',300);
+ const doc=new DOMParser().parseFromString(xml,'application/xml');const items=[...doc.querySelectorAll('item')].slice(0,10);
+ if(!items.length)return;
+ const known=Object.fromEntries(NEWS.map(n=>[(n.u.match(/news\/(\d+)/)||[])[1],n.s]));
+ const list=items.map(it=>{const link=it.querySelector('link')?.textContent.trim()||'',id=(link.match(/news\/(\d+)/)||[])[1];
+  const pd=new Date(it.querySelector('pubDate')?.textContent||'');
+  return{d:isNaN(pd)?'':pd.toLocaleDateString('de-CH',{day:'numeric',month:'long',year:'numeric'}),t:(it.querySelector('title')?.textContent||'').replace(/\s+/g,' ').trim(),
+   u:link.replace(B,''),s:known[id]||''};}).filter(n=>n.t&&n.u);
+ if(list.length){NEWS.splice(0,NEWS.length,...list);renderNews();}
+}catch(e){/* offline oder blockiert: eingebaute Liste bleibt */}})();
+
+async function loadArticle(n,target,token){
+ target.innerHTML=`<div class="loading" role="status"><span class="spin"></span>Meldung wird von loehningen.ch geladen …</div><div class="skel"></div><div class="skel"></div><div class="skel short"></div>`;
+ const id=(n.u.match(/news\/(\d+)/)||[])[1];
+ try{const html=await fetchLive(url(n.u));if(token!==sheetToken)return;
+  const art=extractArticle(html,url(n.u));if(!art)throw new Error('kein Text');
+  target.innerHTML='';target.appendChild(art);
+  target.insertAdjacentHTML('beforeend',`<p class="src">Live geladen von loehningen.ch</p>`);
+ }catch(e){if(token!==sheetToken)return;
+  target.innerHTML=`<p class="warn">Die Meldung konnte gerade nicht von loehningen.ch geladen werden${NEWS_BODY[id]?'. Hier die gespeicherte Zusammenfassung':''}.</p>`+(NEWS_BODY[id]||(n.s?`<p>${esc(n.s)}</p>`:''));}
+ if(sheetOpen)sheetH=sheet.offsetHeight;}
+
 
 // Start
 layoutLens();paintLens();layoutBrand();LG.scan&&LG.scan();LG.attach(plate);
