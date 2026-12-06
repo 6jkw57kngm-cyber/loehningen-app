@@ -131,14 +131,18 @@ def clean(node, base, out_soup, out):
             clean(ch, base, out_soup, out)
 
 
-def parse_article(page, url):
+def parse_article(page, url, title=""):
     soup = BeautifulSoup(page, "html.parser")
     body = (soup.select_one('[itemprop="articleBody"]') or soup.select_one(".item-page .article-body")
             or soup.select_one(".item-page") or soup.select_one("article"))
     if not body:
         return None, ""
-    for junk in body.select(".page-header, .article-info, dl.article-info, .pager, .icons, .tags, ul.pagenav"):
+    for junk in body.select("h1, .page-header, .article-info, dl.article-info, .pager, .icons, .tags, ul.pagenav"):
         junk.decompose()
+    norm = lambda x: " ".join(x.split()).casefold()
+    for hd in body.find_all(["h2", "h3", "h4", "h5"]):  # Titel steht in der App schon oben
+        if title and norm(hd.get_text(" ")) == norm(title):
+            hd.decompose()
     out_soup = BeautifulSoup("", "html.parser")
     wrap = out_soup.new_tag("div")
     clean(body, url, out_soup, wrap)
@@ -165,7 +169,7 @@ def main(path):
             continue
         prev = old.get(it["id"])
         try:
-            html, teaser = parse_article(get(BASE + it["u"]), BASE + it["u"])
+            html, teaser = parse_article(get(BASE + it["u"]), BASE + it["u"], it["t"])
         except Exception as e:  # einzelne Meldung nicht erreichbar: alten Stand behalten
             print("Fehler", it["u"], e, file=sys.stderr)
             html, teaser = (prev or {}).get("html"), (prev or {}).get("s", "")
