@@ -1059,7 +1059,8 @@ let sheetToken=0;
 function openSheet(i){const n=NEWS[i];if(n.pdf){window.open(url(n.u),'_blank','noopener');return;}lastFocus=document.activeElement;
  sBody.innerHTML=`<div class="meta">${esc(n.d)}</div><h2 id="sheetTitle">${esc(n.t)}</h2><div class="art"></div>
   <a class="orig" href="${url(n.u)}" target="_blank" rel="noopener">Original-Meldung auf loehningen.ch ›</a>`;
- loadArticle(n,sBody.querySelector('.art'),++sheetToken);
+ const art=sBody.querySelector('.art');++sheetToken;
+ if(n.html){art.innerHTML=n.html+'<p class="src">Von loehningen.ch</p>';}else loadArticle(n,art,sheetToken);
  sheetWrap.hidden=false;sBody.scrollTop=0;document.documentElement.classList.add('sheet-open');sheetOpen=true;
  sheetH=sheet.offsetHeight;sheetY.set(sheetH);sheetY.to(0,{damping:1,onRest:null});haptic();sheet.focus({preventScroll:true});}
 function closeSheet(velocity=0){if(!sheetOpen)return;sheetOpen=false;
@@ -1120,41 +1121,37 @@ function extractArticle(html,base){
 function renderNews(){document.getElementById('newsList').innerHTML=NEWS.map((n,i)=>`<button type="button" class="card glass news" data-news="${i}">
  <div class="meta">${esc(n.d)}</div><h3>${esc(n.t)}</h3>${n.s?`<p>${esc(n.s)}</p>`:''}<span class="more">${n.pdf?'PDF öffnen ›':'Weiterlesen ›'}</span></button>`).join('');}
 renderNews();
+// Meldungen: 1) sofort aus dem Zwischenspeicher, 2) news.json (2x täglich per GitHub Actions von loehningen.ch erstellt),
+// 3) im Hintergrund kurz direkt bei loehningen.ch nachsehen, ob seither etwas Neues aufgeschaltet wurde.
+const NEWS_JSON=['https://raw.githubusercontent.com/6jkw57kngm-cyber/loehningen-app/main/data/news.json','data/news.json'];
+const fmtISO=iso=>iso?pd(iso).toLocaleDateString('de-CH',{day:'numeric',month:'long',year:'numeric'}):'';
+const knownS=Object.fromEntries(NEWS.map(n=>[(n.u.match(/news\/(\d+)/)||[])[1],n.s]));
+function applyNews(items,{save=false}={}){
+ const list=items.filter(n=>n&&n.t&&n.u).map(n=>({d:n.d||fmtISO(n.iso),iso:n.iso||'',t:n.t,u:n.u,pdf:!!n.pdf,html:n.html||'',
+  s:n.s||knownS[(n.u.match(/news\/(\d+)/)||[])[1]]||'',live:!!n.live}));
+ if(!list.length)return false;
+ NEWS.splice(0,NEWS.length,...list.slice(0,15));renderNews();
+ if(save){try{localStorage.setItem('newsCache',JSON.stringify(NEWS));}catch(e){}}
+ return true;}
+try{const c=JSON.parse(localStorage.getItem('newsCache')||'null');if(Array.isArray(c))applyNews(c);}catch(e){}
 (async()=>{
- const known=Object.fromEntries(NEWS.map(n=>[(n.u.match(/news\/(\d+)/)||[])[1],n.s]));
- const fmt=s=>s.replace(/^0/,'');
- let list=[];
- // 1) Übersicht direkt von der News-Seite lesen
+ const slot=Math.floor(Date.now()/60000); // höchstens eine Minute alt
+ for(const src of NEWS_JSON){
+  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),5000);
+   const r=await fetch(src+'?t='+slot,{signal:ctl.signal});clearTimeout(to);
+   if(!r.ok)continue;const j=await r.json();if(applyNews(j.items||[],{save:true}))break;}catch(e){}}
+ // Hintergrund: Neues direkt auf der News-Seite? (blockiert nichts; neue Meldungen erscheinen oben)
  try{const html=await fetchLive(B+'/home/news',500);
-  const doc=new DOMParser().parseFromString(html,'text/html');const seen=new Set();
-  doc.querySelectorAll('h1,h2,h3').forEach(h=>{
-   const box=h.closest('.item,.blog-item,[itemprop="blogPost"],.items-leading>div,.items-row')||h.parentElement;
-   const txt=box.textContent.replace(/\s+/g,' ');const m=txt.match(/Erstellt:\s*(\d{1,2}\.\s*[A-Za-zÄÖÜäöü]+\s+\d{4})/);
-   if(!m)return;
-   const a=h.querySelector('a[href]')||box.querySelector('a.readmore,a[href*="/home/news/"],a[href$=".pdf"],a[href$=".PDF"]');
-   if(!a)return;let href='';try{href=new URL(a.getAttribute('href'),B+'/home/news').href;}catch(e){return;}
-   if(seen.has(href))return;seen.add(href);
-   const pdf=/\.pdf(\?|$)/i.test(href),id=(href.match(/news\/(\d+)/)||[])[1];
-   let teaser='';box.querySelectorAll('p').forEach(p=>{const t=p.textContent.replace(/\s+/g,' ').trim();if(!teaser&&t&&!/^Erstellt:|^Weiterlesen/.test(t))teaser=t;});
-   list.push({d:fmt(m[1]),t:h.textContent.replace(/\s+/g,' ').trim(),u:href.replace(B,''),pdf,s:teaser||known[id]||''});});
+  const doc=new DOMParser().parseFromString(html,'text/html');const have=new Set(NEWS.map(n=>n.u)),fresh=[];
+  for(const h of doc.querySelectorAll('h1,h2,h3')){
+   const box=h.closest('.item,.blog-item,[itemprop="blogPost"],.items-row')||h.parentElement;
+   const m=box.textContent.replace(/\s+/g,' ').match(/Erstellt:\s*(\d{1,2}\.\s*[A-Za-zÄÖÜäöü]+\s+\d{4})/);if(!m)continue;
+   const a=h.querySelector('a[href]')||box.querySelector('a.readmore,a[href*="/home/news/"],a[href$=".pdf"],a[href$=".PDF"]');if(!a)continue;
+   let href='';try{href=new URL(a.getAttribute('href'),B+'/home/news').href;}catch(e){continue;}
+   const u=href.replace(B,'');if(have.has(u))break; // ab hier ist alles bekannt
+   fresh.push({d:m[1].replace(/^0/,''),t:h.textContent.replace(/\s+/g,' ').trim(),u,pdf:/\.pdf(\?|$)/i.test(href),live:true});}
+  if(fresh.length)applyNews([...fresh,...NEWS]);
  }catch(e){}
- // 2) Ersatz: RSS-Feed
- if(!list.length){try{const xml=await fetchLive(B+'/home/news?format=feed&type=rss',300);
-  const doc=new DOMParser().parseFromString(xml,'application/xml');
-  list=[...doc.querySelectorAll('item')].map(it=>{const link=it.querySelector('link')?.textContent.trim()||'',id=(link.match(/news\/(\d+)/)||[])[1];
-   const pd=new Date(it.querySelector('pubDate')?.textContent||'');
-   return{d:isNaN(pd)?'':pd.toLocaleDateString('de-CH',{day:'numeric',month:'long',year:'numeric'}),t:(it.querySelector('title')?.textContent||'').replace(/\s+/g,' ').trim(),
-    u:link.replace(B,''),pdf:/\.pdf$/i.test(link),s:known[id]||''};});}catch(e){}}
- list=list.filter(n=>n.t&&n.u).slice(0,12);
- if(!list.length)return; // offline: eingebaute Liste bleibt
- NEWS.splice(0,NEWS.length,...list);renderNews();
- // 3) Anrisstext: Die Homepage hat keinen. Darum den Anfang der Meldung selbst lesen (die ersten 6, im Hintergrund)
- for(const [i,n] of NEWS.slice(0,6).entries()){
-  if(n.s||n.pdf)continue;
-  try{const html=await fetchLive(url(n.u));const art=extractArticle(html,url(n.u));if(!art)continue;
-   let t=art.textContent.replace(/\s+/g,' ').trim();if(t.length>170)t=t.slice(0,170).replace(/\s\S*$/,'')+' …';
-   n.s=t;const card=document.querySelector(`[data-news="${i}"]`);
-   if(card&&!card.querySelector('p')){card.querySelector('h3').insertAdjacentHTML('afterend',`<p>${esc(t)}</p>`);}}catch(e){}}
 })();
 
 async function loadArticle(n,target,token){

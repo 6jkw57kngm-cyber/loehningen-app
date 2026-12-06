@@ -1,0 +1,39 @@
+name: News aktualisieren
+
+on:
+  schedule:
+    - cron: "47 5,16 * * *"   # 2x täglich: ca. 06:47 und 17:47 Uhr Schweizer Zeit (GitHub kann Läufe verzögern)
+  workflow_dispatch:          # manuell: Actions → News aktualisieren → Run workflow
+  push:
+    paths:
+      - "scripts/fetch_news.py"
+      - ".github/workflows/news.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+      - run: python scripts/fetch_news.py data/news.json
+      - name: Änderungen speichern
+        run: |
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/news.json
+            git commit -m "News aktualisiert"
+            git pull --rebase
+            git push
+          fi
