@@ -135,6 +135,17 @@ def parse_article(page, url, title=""):
     soup = BeautifulSoup(page, "html.parser")
     body = (soup.select_one('[itemprop="articleBody"]') or soup.select_one(".item-page .article-body")
             or soup.select_one(".item-page") or soup.select_one("article"))
+    if body is None or len(body.get_text(" ", strip=True)) < 40:
+        # andere Seitenvorlage (z. B. Blog-Ansicht): Bereich mit dem meisten Fliesstext nehmen
+        for junk in soup.select("nav, header, footer, script, style, .moduletable, .breadcrumb, #cookieChoiceInfo"):
+            junk.decompose()
+        best, best_len = None, 0
+        for cand in soup.select('[itemprop="articleBody"], .blog, .items-leading, #content, main, [role="main"], .content, .container, body'):
+            n = sum(len(p.get_text(" ", strip=True)) for p in cand.find_all("p"))
+            # kleinsten Bereich mit fast allem Text bevorzugen
+            if n > best_len * 1.15:
+                best, best_len = cand, n
+        body = best
     if not body:
         return None, ""
     for junk in body.select("h1, .page-header, .article-info, dl.article-info, .pager, .icons, .tags, ul.pagenav"):
