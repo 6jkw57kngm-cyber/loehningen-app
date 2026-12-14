@@ -1,7 +1,16 @@
 {
- "updated": "2026-12-11T20:04:17+00:00",
+ "updated": "2026-12-14T23:29:01+00:00",
  "source": "https://www.loehningen.ch/home/news",
  "items": [
+  {
+   "id": "1031",
+   "t": "Öffnungszeiten der Gemeindekanzlei",
+   "iso": "2026-12-14",
+   "u": "/home/news/1031-oeffnungszeiten-der-gemeindekanzlei",
+   "pdf": false,
+   "html": "<p>Über die Festtage ist die Gemeinde wie folgt geöffnet - <a href=\"https://www.loehningen.ch/images/20261214151951665.pdf\">Link</a></p>",
+   "s": "Über die Festtage ist die Gemeinde wie folgt geöffnet - Link"
+  },
   {
    "id": "1030",
    "t": "Aus den Verhandlungen des Gemeinderates Sitzung vom 8. Dezember 2026",
@@ -123,15 +132,6 @@
    "pdf": false,
    "html": "<p>Die Löhninger Bevölkerung hat sich mit 442 Ja-Stimmen zu 278 Nein-Stimmen klar für Variante A entschieden. Variante B erhielt lediglich 129 Ja-Stimmen bei 564 Nein-Stimmen. Das Resultat der Stichfrage mit 437 Stimmen zu Gunsten der Variante A bestärken das Abstimmungresultat.</p>\n<p>Abstimmungsprotokoll - <a href=\"https://www.loehningen.ch/images/20260816121754817.pdf\">Link</a></p>",
    "s": "Die Löhninger Bevölkerung hat sich mit 442 Ja-Stimmen zu 278 Nein-Stimmen klar für Variante A entschieden. Variante B erhielt lediglich 129 Ja-Stimmen bei 564 …"
-  },
-  {
-   "id": "1015",
-   "t": "Waldkindergartenplatz - gesperrt",
-   "iso": "2026-08-14",
-   "u": "/home/news/1015-waldkindergartenplatz-gesperrt",
-   "pdf": false,
-   "html": "<p>Die anhaltende Hitze und Trockenheit setzt auch den Bäumen in Löhningen zu. Astbrüche können grundsätzlich jederzeit und ohne vorher erkennbare Anzeichen auftreten. Deshalb wird empfohlen, sich unter Bäumen aufmerksam und vorsichtig zu verhalten.</p>\n<p>Aus Sicherheitsgründen bleibt auf anraten des Forstamtes der <strong>Waldkindergartenplatz</strong> bis auf weiteres <strong>gesperrt.</strong> </p>\n<p>Für die Kenntnisnahme sowie das Verständnis danken wir Ihnen.</p>",
-   "s": "Die anhaltende Hitze und Trockenheit setzt auch den Bäumen in Löhningen zu. Astbrüche können grundsätzlich jederzeit und ohne vorher erkennbare Anzeichen auftreten. …"
   }
  ]
 }
